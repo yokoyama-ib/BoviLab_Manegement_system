@@ -18,6 +18,8 @@
 # Test Result: <タイトル>
 
 - **日時**: YYYY-MM-DD HH:MM (JST)
+- **対象タスク ID**: <例: ENV-002>
+- **対象コミット (Target Commit)**: <`git rev-parse --short HEAD` で取得した確定ハッシュ>
 - **対象**: <テスト計画書または変更対象ファイル>
 - **実行環境**: <例: wrangler dev --local / vitest 等>
 
