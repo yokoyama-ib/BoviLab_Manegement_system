@@ -1,0 +1,2150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BoviData Dashboard - Liver Function</title>
+  <!-- Common BoviData Modular Stylesheets & JS -->
+  <link rel="stylesheet" href="css/bovidata-base.css">
+  <link rel="stylesheet" href="css/bovidata-header.css">
+  <link rel="stylesheet" href="css/bovidata-components.css">
+  <script src="js/bovidata-common.js"></script>
+  <script src="data/liver_function.data.js"></script>
+
+  <style>
+    :root {
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --border: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --c-red: #ef4444;
+      --c-orange: #f59e0b;
+      --c-green: #10b981;
+      --c-dark: #1e293b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 16px 20px 40px;
+    }
+
+    .dashboard-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      border-radius: 12px;
+      box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.06);
+      border: 1px solid var(--border);
+      overflow: visible;
+    }
+
+    /* Controls Panel */
+    .control-panel {
+      position: sticky;
+      top: 56px;
+      z-index: 90;
+      padding: 12px 24px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .pg-nav-btn {
+      padding: 3px 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .pg-nav-btn:hover:not(:disabled) {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+      color: #0f172a;
+    }
+    .pg-nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      border-color: #e2e8f0;
+    }
+    .control-row-main {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .control-row-cows {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed #e2e8f0;
+    }
+    .controls-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .ctrl-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    .ctrl-box label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+    }
+    .ctrl-box select {
+      border: none;
+      background: transparent;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      outline: none;
+    }
+
+    /* Close up / Fresh Toggle Switch */
+    .stage-toggle-container {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 8px;
+    }
+    .stage-toggle-label {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0284c7;
+      min-width: 60px;
+      user-select: none;
+      cursor: pointer;
+    }
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 38px;
+      height: 20px;
+    }
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #0284c7; /* Close up default: blue */
+      transition: .2s;
+      border-radius: 20px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 14px;
+      width: 14px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .2s;
+      border-radius: 50%;
+    }
+    input:checked + .slider {
+      background-color: #f59e0b; /* Fresh: orange */
+    }
+    input:checked + .slider:before {
+      transform: translateX(18px);
+    }
+
+    /* Cow Pills */
+    .cow-pills-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .cow-pill-btn {
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .cow-pill-btn:hover {
+      background: #f1f5f9;
+      color: var(--text-main);
+    }
+    .cow-pill-btn.active {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #0284c7;
+      box-shadow: 0 1px 3px rgba(2, 132, 199, 0.3);
+    }
+
+    /* Report Card Area */
+    .report-card {
+      padding: 24px 32px 32px;
+      background: #ffffff;
+    }
+    .cow-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .cow-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+    .cow-date {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #64748b;
+    }
+
+    /* Gauge List */
+    .gauge-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .gauge-row {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      align-items: center;
+      gap: 20px;
+    }
+    .gauge-label-col {
+      text-align: left;
+    }
+    .gauge-param-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 2px;
+    }
+    .gauge-param-val {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .gauge-svg-col {
+      width: 100%;
+      position: relative;
+    }
+    .gauge-svg-col svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    /* Standards Edit Button (Transition style) */
+    .standards-edit-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 6px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #0284c7;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+      transition: all 0.15s ease;
+    }
+    .standards-edit-btn:hover {
+      background: #f0f9ff;
+      border-color: #0284c7;
+      color: #0369a1;
+      box-shadow: 0 2px 5px rgba(2, 132, 199, 0.15);
+    }
+
+    /* Standards Edit Slide-in Modal */
+    #standardsModal {
+      position: fixed;
+      top: 0;
+      right: -420px;
+      width: 400px;
+      height: 100vh;
+      background: #ffffff;
+      box-shadow: -4px 0 24px rgba(0,0,0,0.15);
+      z-index: 1000;
+      padding: 24px;
+      transition: right 0.25s ease;
+      overflow-y: auto;
+    }
+    #standardsModal.open {
+      right: 0;
+    }
+    .modal-close {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      font-size: 22px;
+      cursor: pointer;
+      color: #94a3b8;
+      line-height: 1;
+    }
+    .modal-close:hover {
+      color: #0f172a;
+    }
+
+    /* Tooltip */
+    #gaugeTooltip {
+      position: absolute;
+      display: none;
+      background: rgba(15, 23, 42, 0.95);
+      color: #ffffff;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      pointer-events: none;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+  
+    /* Detail Modal (Slide-in) */
+    #detailModal {
+      position: fixed;
+      top: 0;
+      right: -380px;
+      width: 360px;
+      height: 100vh;
+      background: #ffffff;
+      box-shadow: -4px 0 20px rgba(0, 0, 0, 0.15);
+      z-index: 1000;
+      padding: 16px 16px;
+      box-sizing: border-box;
+      transition: right 0.25s ease;
+      overflow-y: auto;
+    }
+    #detailModal.open { right: 0; }
+    
+    .parity-btn {
+      padding: 4px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: none;
+      background: transparent;
+      border-radius: 4px;
+      color: #64748b;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .parity-btn:hover {
+      color: #1e293b;
+      background: #e2e8f0;
+    }
+    .parity-btn.active {
+      background: #0284c7;
+      color: #ffffff;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.12);
+    }
+
+    .cow-profile-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #0284c7;
+      background: #f0f9ff;
+      border: 1.5px solid #bae6fd;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .cow-profile-btn:hover {
+      background: #e0f2fe;
+      border-color: #0284c7;
+      color: #0369a1;
+      box-shadow: 0 1px 3px rgba(2, 132, 199, 0.15);
+    }
+
+    .cow-combobox-opt {
+      padding: 8px 12px;
+      font-size: 13px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.1s ease;
+    }
+    .cow-combobox-opt:hover {
+      background: #f1f5f9;
+    }
+    .cow-combobox-opt.selected {
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: 700;
+    }
+
+    /* Collapse & Expand Controls */
+    .btn-toggle-all {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #334155;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-toggle-all:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+      color: #0f172a;
+    }
+    .cow-collapse-btn {
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #64748b;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      padding: 0;
+    }
+    .cow-collapse-btn:hover {
+      background: #f1f5f9;
+      color: #0f172a;
+      border-color: #94a3b8;
+    }
+    .collapse-icon, .toggle-icon {
+      transition: transform 0.2s ease;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .dashboard-container, #standardsModal, #detailModal {
+        display: none !important;
+      }
+      #pdfExportOverlay {
+        position: static !important;
+        display: block !important;
+        background: #ffffff !important;
+        overflow: visible !important;
+        width: 100% !important;
+        height: auto !important;
+      }
+      #pdfExportOverlay > div:first-child {
+        display: none !important;
+      }
+      .pdf-page {
+        box-shadow: none !important;
+        margin: 0 !important;
+        width: 100% !important;
+        page-break-after: always;
+      }
+    }
+
+  
+    .stage-pill-btn {
+      padding: 3px 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #64748b;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .stage-pill-btn.active {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #0284c7;
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Dashboard Container -->
+  <div class="dashboard-container">
+    <!-- Header -->
+        <!-- Header Container (populated by BoviData.initHeader) -->
+    <div id="appHeaderContainer"></div>
+
+    <!-- Controls Panel -->
+    <div class="control-panel">
+      <!-- Row 1: Filters (Farm, Period, Cow ID, Slide Type) -->
+      <div class="control-row-main">
+        <div class="controls-left">
+          <!-- Farm Select Pill -->
+          <div class="ctrl-box">
+            <label for="farmSelect"><span>Farm:</span></label>
+            <select id="farmSelect" onchange="onFarmChange()"></select>
+          </div>
+
+          <div class="ctrl-box" id="periodPresetBox">
+            <select id="periodPresetSelect" onchange="onPeriodPresetChange(this.value)">
+              <option value="all" selected>Full</option>
+              <option value="1M">Month</option>
+              <option value="3M">Quarter</option>
+              <option value="1Y">Year</option>
+              <option value="custom" style="display:none">Custom</option>
+            </select>
+          </div>
+
+          <!-- Period Select Pill -->
+          <div class="ctrl-box" id="periodDropdownBox">
+            <label for="rangeStartSelect"><span>Period:</span></label>
+            <select id="rangeStartSelect" onchange="onPeriodChange()"></select>
+            <span style="color: #94a3b8; font-size: 12px;">to</span>
+            <select id="rangeEndSelect" onchange="onPeriodChange()"></select>
+          </div>
+          <div class="ctrl-box" style="font-weight: 700; color: #0284c7;" title="Extracted total tests">
+            <span id="totalTestsCount">0 tests</span>
+          </div>
+
+          <!-- Cow ID Searchable Combobox (Right of Period) -->
+          <div class="ctrl-box" style="position: relative;" id="cowComboboxWrapper">
+            <label style="cursor: pointer;" onclick="toggleCowDropdown()"><span>Cow ID:</span></label>
+            <div id="cowDropdownTrigger" onclick="toggleCowDropdown()" style="display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12px; font-weight: 700; color: #0f172a; padding: 2px 4px; user-select: none;">
+              <span id="cowTriggerLabel">Select Cow</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: #64748b; transition: transform 0.2s ease;" id="cowTriggerArrow">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </div>
+
+            <!-- Searchable Dropdown Menu -->
+            <div id="cowDropdownMenu" style="display: none; position: absolute; top: calc(100% + 6px); left: 0; min-width: 270px; background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 8px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.15), 0 8px 10px -6px rgba(0,0,0,0.1); z-index: 1000; padding: 8px; box-sizing: border-box;">
+              <!-- Search Input -->
+              <div style="position: relative; margin-bottom: 8px;">
+                <input type="text" id="cowSearchInput" placeholder="Search Cow ID or Date..." style="width: 100%; padding: 6px 10px 6px 28px; font-size: 12px; border: 1px solid #cbd5e1; border-radius: 6px; outline: none; box-sizing: border-box;" oninput="filterCowOptions()" onclick="event.stopPropagation()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; left: 8px; top: 50%; transform: translateY(-50%); pointer-events: none;">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+              </div>
+              <!-- Options List -->
+              <div id="cowOptionsList" style="max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px;"></div>
+            </div>
+
+            <!-- Hidden native select for compatibility -->
+            <select id="cowSelect" style="display: none;" onchange="onCowSelectChange()"></select>
+          </div>
+
+          <!-- Slide Version Filter (A-plan: individual slides, placed after Cow ID) -->
+          <div class="ctrl-box">
+            <label for="slideVersionSelect"><span>Slide Type:</span></label>
+            <select id="slideVersionSelect" onchange="onSlideVersionChange()">
+              <option value="ALL">All LF Slides</option>
+              <option value="Liver Fxn 2">Liver Fxn 2</option>
+              <option value="Liver Fxn 3">Liver Fxn 3</option>
+            </select>
+          </div>
+
+          <!-- Stage Toggle Switch: Close-up / Fresh -->
+          <div class="stage-toggle-container" style="display: none;">
+            <span class="stage-toggle-label" id="stageLabel" onclick="toggleStage()">Close up</span>
+            <label class="switch">
+              <input type="checkbox" id="stageToggle" onchange="onStageToggleChange()">
+              <span class="slider round"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Pagination Bar (Sticky & Collapse All at Right) -->
+    <div id="paginationTop" style="position: sticky; top: 112px; z-index: 85; display: flex; justify-content: flex-end; align-items: center; gap: 16px; padding: 8px 24px; background: #ffffff; border-bottom: 1px solid #e2e8f0; font-size: 13px; box-shadow: 0 2px 4px rgba(0,0,0,0.02);"></div>
+
+    <!-- Multi-Cow Cards Container -->
+    <div id="cowCardsContainer" style="display: flex; flex-direction: column; gap: 20px; padding: 20px 24px; background: #f8fafc; min-height: 400px;">
+      <!-- Cow Cards will be dynamically inserted here -->
+    </div>
+  </div>
+
+  <!-- Standards Edit Modal (Slide-in) -->
+  <div id="standardsModal">
+    <span class="modal-close" onclick="closeStandardsModal()">&times;</span>
+    <h3 style="font-size: 17px; font-weight: 700; color: #0f172a; margin-bottom: 4px;">Edit Standards - Liver Function</h3>
+    <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 16px;">Adjust Normal Reference Ranges (<span id="modalStageName">Close-up</span>)</p>
+
+    <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px;" id="standardsInpList">
+      <!-- Generated via JS for the 8 items -->
+    </div>
+
+    <div style="display: flex; gap: 10px;">
+      <button onclick="saveStandards()" style="flex: 1; padding: 8px 14px; background: #0284c7; color: #ffffff; border: none; border-radius: 6px; font-weight: 700; font-size: 13px; cursor: pointer;">Save</button>
+      <button onclick="resetStandardsToDefault()" style="padding: 8px 12px; background: #f1f5f9; color: #475569; border: 1px solid var(--border); border-radius: 6px; font-weight: 600; font-size: 12px; cursor: pointer;">Reset</button>
+    </div>
+  </div>
+
+  <!-- Tooltip -->
+  <div id="gaugeTooltip"></div>
+
+  <script>
+    // Anonymized Top50 EU Farms Measurements
+    // Dataset 'liverData' loaded externally from data/liver_function.data.js
+
+    // Reference Configurations for 8 Parameters (Close-up & Fresh)
+    let liverConfigs = {
+      "AST": {
+        title: "AST",
+        unit: "U/L",
+        decimals: 0,
+        min: 10,
+        max: 500,
+        ticks: [10, 50, 100, 150, 200, 250, 300, 350, 400, 450, 500],
+        closeUp: { normalMin: 47, normalMax: 83 },
+        fresh: { normalMin: 61, normalMax: 103 }
+      },
+      "GGT": {
+        title: "GGT",
+        unit: "U/L",
+        decimals: 0,
+        min: 10,
+        max: 300,
+        ticks: [10, 50, 100, 150, 200, 250, 300],
+        closeUp: { normalMin: 10, normalMax: 37 },
+        fresh: { normalMin: 12, normalMax: 49 }
+      },
+      "ALB": {
+        title: "Albumin",
+        unit: "g/L",
+        decimals: 1,
+        min: 25,
+        max: 50,
+        ticks: [25, 30, 35, 40, 45, 50],
+        closeUp: { normalMin: 33.0, normalMax: 37.0 },
+        fresh: { normalMin: 32.0, normalMax: 36.0 }
+      },
+      "TP": {
+        title: "Total Protein",
+        unit: "g/L",
+        decimals: 1,
+        min: 40,
+        max: 100,
+        ticks: [40, 50, 60, 70, 80, 90, 100],
+        closeUp: { normalMin: 69.0, normalMax: 85.0 },
+        fresh: { normalMin: 67.0, normalMax: 89.0 }
+      },
+      "GLB": {
+        title: "Globulin",
+        unit: "g/L",
+        decimals: 1,
+        min: 25,
+        max: 60,
+        ticks: [25, 30, 35, 40, 45, 50, 55, 60],
+        closeUp: { normalMin: 25.0, normalMax: 50.0 },
+        fresh: { normalMin: 28.0, normalMax: 45.0 }
+      },
+      "AG": {
+        title: "A/G ratio",
+        unit: "",
+        decimals: 2,
+        min: 0.5,
+        max: 1.5,
+        ticks: [0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5],
+        closeUp: { normalMin: 0.8, normalMax: 0.9 },
+        fresh: { normalMin: 0.8, normalMax: 0.9 }
+      },
+      "TC": {
+        title: "Total Cholesterol",
+        unit: "mmol/L",
+        decimals: 2,
+        min: 1.5,
+        max: 6.0,
+        ticks: [1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 5.5, 6.0],
+        closeUp: { normalMin: 2.0, normalMax: 3.0 },
+        fresh: { normalMin: 2.4, normalMax: 5.2 }
+      },
+      "GLU": {
+        title: "Glucose",
+        unit: "mmol/L",
+        decimals: 1,
+        min: 1.5,
+        max: 4.4,
+        ticks: [1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.4],
+        closeUp: { normalMin: 2.8, normalMax: 4.1 },
+        fresh: { normalMin: 2.3, normalMax: 3.8 }
+      },
+      "NEFA": {
+        title: "NEFA",
+        unit: "mmol/L",
+        decimals: 3,
+        min: 0.0,
+        max: 0.5,
+        ticks: [0.0, 0.1, 0.2, 0.3, 0.4, 0.5],
+        closeUp: { normalMin: 0.0, normalMax: 0.2 },
+        fresh: { normalMin: 0.0, normalMax: 0.3 }
+      },
+      "NEFA_TC": {
+        title: "NEFA / Cholesterol ratio",
+        unit: "",
+        decimals: 2,
+        min: -0.1,
+        max: 0.2,
+        ticks: [-0.1, 0.0, 0.1, 0.2],
+        closeUp: { normalMin: 0.0, normalMax: 0.1 },
+        fresh: { normalMin: 0.0, normalMax: 0.1 }
+      }
+    };
+    const defaultLiverConfigs = JSON.parse(JSON.stringify(liverConfigs));
+
+    let selectedSlideVersion = "ALL";
+    let selectedFarm = "Farm_01";
+    let selectedRecordId = null;
+    let isFreshMode = false; // false = Close-up, true = Fresh
+    let rangeStartDate = "";
+    let rangeEndDate = "";
+    let farmDates = [];
+    let currentRecord = null;
+
+    function getFilteredLiverBySlide() {
+      if (!selectedSlideVersion || selectedSlideVersion === "ALL") return liverData;
+      return liverData.filter(d => (d.slide || "Liver Fxn 2") === selectedSlideVersion);
+    }
+
+    function init() {
+      if (window.BoviData && window.BoviData.initHeader) {
+        window.BoviData.initHeader("appHeaderContainer", { currentSlide: "Liver Function", currentView: "chart" });
+      }
+      const params = new URLSearchParams(window.location.search);
+      const reqSlide = params.get("slide");
+      if (reqSlide === "Liver Fxn 2" || reqSlide === "Liver Fxn 3") {
+        selectedSlideVersion = reqSlide;
+        const sv = document.getElementById("slideVersionSelect");
+        if (sv) sv.value = selectedSlideVersion;
+      }
+      if (params.get("stage") === "fresh") {
+        isFreshMode = true;
+      }
+      if (params.get("raw_id")) {
+        selectedRecordId = parseInt(params.get("raw_id"), 10);
+        const byId = liverData.find(d => String(d.raw_id) === String(selectedRecordId));
+        if (byId) {
+          selectedFarm = byId.farm_id;
+        }
+      } else if (params.get("cow")) {
+        const cowParam = params.get("cow");
+        const found = liverData.find(d => d.cow_id === cowParam);
+        if (found) {
+          selectedFarm = found.farm_id;
+          selectedRecordId = found.raw_id;
+        }
+      } else if (params.get("farm")) {
+        selectedFarm = params.get("farm");
+      }
+      populateFarms();
+      if (window.BoviData) {
+        BoviData.enhanceSelectWithSearch("farmSelect", { placeholder: "Search Farm..." });
+        BoviData.attachPeriodSteppers("periodPresetBox", stepLiverPeriod);
+      }
+      setupFarm();
+      if (isFreshMode) {
+        setStage(true);
+      }
+      if (params.get("modal") === "1") {
+        openStandardsModal();
+      }
+      if (params.get("open_dropdown") === "1") {
+        toggleCowDropdown();
+      }
+      if (params.get("open_profile") === "1" || params.get("detail") === "1") {
+        openCowProfileDrawer();
+      }
+      if (params.get("export_pdf") === "1") {
+        if (params.get("comment")) {
+          document.getElementById("pdfTextInput").value = params.get("comment");
+        }
+        openPdfExportModal();
+      }
+    }
+
+    // Function 'navigateToResults' is now provided by js/bovidata-common.js
+    // Function 'onSlideChange' is now provided by js/bovidata-common.js
+    function onSlideVersionChange() {
+      selectedSlideVersion = document.getElementById("slideVersionSelect").value;
+      selectedRecordId = null;
+      populateFarms();
+      if (window.BoviData) BoviData.syncSearchableSelect("farmSelect");
+      setupFarm();
+    }
+
+    function populateFarms() {
+      const farmSelect = document.getElementById("farmSelect");
+      const scopedData = getFilteredLiverBySlide();
+      const farmStats = {};
+      const allDates = new Set();
+      scopedData.forEach(d => {
+        if (!d.farm_id) return;
+        if (!farmStats[d.farm_id]) farmStats[d.farm_id] = { count: 0, dateCount: 0, dates: new Set() };
+        farmStats[d.farm_id].count += 1;
+        if (d.date) {
+          farmStats[d.farm_id].dates.add(d.date);
+          allDates.add(d.date);
+        }
+      });
+      Object.keys(farmStats).forEach(f => {
+        farmStats[f].dateCount = farmStats[f].dates.size;
+      });
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("farm")) {
+        selectedFarm = params.get("farm");
+      } else if (window.BoviData && typeof BoviData.getCurrentSelectedFarm === "function") {
+        selectedFarm = BoviData.getCurrentSelectedFarm();
+      }
+      if (!selectedFarm || selectedFarm === "all") selectedFarm = "Farm_01";
+
+      if (window.BoviData && typeof BoviData.populateFarmSelect === "function") {
+        BoviData.populateFarmSelect(farmSelect, farmStats, selectedFarm);
+      }
+      farmSelect.value = selectedFarm;
+    }
+
+    function onFarmChange() {
+      selectedFarm = document.getElementById("farmSelect").value;
+      if (window.BoviData && typeof BoviData.saveCurrentSelectedFarm === "function") BoviData.saveCurrentSelectedFarm(selectedFarm);
+      setupFarm();
+    }
+
+    // Function 'getFilteredDatesForPreset' is now provided by js/bovidata-common.js
+    function setupFarm() {
+      currentPage = 1;
+      const scopedData = getFilteredLiverBySlide();
+      const farmPts = (!selectedFarm || selectedFarm.toUpperCase() === 'ALL') ? scopedData : scopedData.filter(d => d.farm_id === selectedFarm);
+      const dateMap = {};
+      farmPts.forEach(d => {
+        if (!dateMap[d.date]) dateMap[d.date] = new Set();
+        dateMap[d.date].add(d.cow_id);
+      });
+      farmDates = Object.keys(dateMap).sort();
+      window.currentLiverDateMap = dateMap;
+
+      const pSel = document.getElementById("periodPresetSelect");
+      const currentPreset = (pSel && pSel.value) ? pSel.value : "all";
+      const win = window.BoviData.computeCalendarWindow(currentPreset, farmDates);
+      rangeStartDate = win.start;
+      rangeEndDate = win.end;
+
+      window.BoviData.syncPeriodSelectWindow("rangeStartSelect", "rangeEndSelect", farmDates, dateMap, rangeStartDate, rangeEndDate);
+      filterAndPopulateCows();
+      renderDashboard();
+    }
+
+    function onPeriodChange() {
+      rangeStartDate = document.getElementById("rangeStartSelect").value;
+      rangeEndDate = document.getElementById("rangeEndSelect").value;
+
+      if (rangeStartDate > rangeEndDate) {
+        rangeEndDate = rangeStartDate;
+        document.getElementById("rangeEndSelect").value = rangeEndDate;
+      }
+      const pSel = document.getElementById("periodPresetSelect");
+      if (pSel && farmDates.length > 0) {
+        pSel.value = (rangeStartDate === farmDates[0] && rangeEndDate === farmDates[farmDates.length - 1]) ? "all" : "custom";
+      }
+
+      filterAndPopulateCows();
+      renderDashboard();
+    }
+
+    function onPeriodPresetChange(preset) {
+      if (!farmDates || farmDates.length === 0) return;
+
+      const pSel = document.getElementById("periodPresetSelect");
+      if (pSel) pSel.value = preset;
+
+      const win = window.BoviData.computeCalendarWindow(preset, farmDates);
+      rangeStartDate = win.start;
+      rangeEndDate = win.end;
+
+      window.BoviData.syncPeriodSelectWindow("rangeStartSelect", "rangeEndSelect", farmDates, window.currentLiverDateMap || {}, rangeStartDate, rangeEndDate);
+      filterAndPopulateCows();
+      renderDashboard();
+    }
+
+    function stepLiverPeriod(direction) {
+      if (!farmDates || farmDates.length === 0) return;
+      const pSel = document.getElementById("periodPresetSelect");
+      const preset = pSel ? pSel.value : "all";
+      const next = window.BoviData.stepCalendarPeriod(preset, rangeStartDate, rangeEndDate, direction, farmDates);
+      if (!next) return;
+      rangeStartDate = next.start;
+      rangeEndDate = next.end;
+      window.BoviData.syncPeriodSelectWindow("rangeStartSelect", "rangeEndSelect", farmDates, window.currentLiverDateMap || {}, rangeStartDate, rangeEndDate);
+      filterAndPopulateCows();
+      renderDashboard();
+    }
+
+    function filterAndPopulateCows() {
+      const scopedData = getFilteredLiverBySlide();
+      const matchingCows = scopedData.filter(d =>
+        (!selectedFarm || d.farm_id === selectedFarm) &&
+        d.date >= rangeStartDate &&
+        d.date <= rangeEndDate
+      );
+
+      filteredCowsCache = matchingCows;
+      const cntEl = document.getElementById("totalTestsCount");
+      if (cntEl) cntEl.textContent = `${matchingCows.length} tests`;
+
+      const cowSelect = document.getElementById("cowSelect");
+      cowSelect.innerHTML = "";
+
+      if (!matchingCows.some(c => c.raw_id === selectedRecordId)) {
+        if (matchingCows.length > 0) {
+          selectedRecordId = matchingCows[0].raw_id;
+        } else {
+          selectedRecordId = null;
+        }
+      }
+
+      matchingCows.forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c.raw_id;
+        opt.textContent = `${c.cow_id} (${c.date_display})`;
+        if (c.raw_id === selectedRecordId) {
+          opt.selected = true;
+        }
+        cowSelect.appendChild(opt);
+      });
+
+      if (selectedRecordId) {
+        cowSelect.value = selectedRecordId;
+        const rec = matchingCows.find(c => c.raw_id === selectedRecordId);
+        if (rec) {
+          autoDetectStage(rec.cow_id);
+        }
+      }
+
+      updateComboboxLabel();
+      filterCowOptions();
+    }
+
+    let cowsPerPage = 10;
+    let currentPage = 1;
+
+    function changeCowsPerPage(val) {
+      cowsPerPage = val === 'all' ? 'all' : parseInt(val, 10);
+      currentPage = 1;
+      renderDashboard();
+    }
+
+    function goToPage(page) {
+      const totalCount = filteredCowsCache ? filteredCowsCache.length : 0;
+      const totalPages = (cowsPerPage === 'all' || totalCount === 0) ? 1 : Math.max(1, Math.ceil(totalCount / cowsPerPage));
+      if (page < 1 || page > totalPages) return;
+      currentPage = page;
+      renderDashboard();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    let isAllCowsCollapsed = false;
+
+    function toggleAllCows() {
+      isAllCowsCollapsed = !isAllCowsCollapsed;
+      const bodies = document.querySelectorAll(".cow-card-body");
+      bodies.forEach(b => {
+        b.style.display = isAllCowsCollapsed ? "none" : "block";
+      });
+      const icons = document.querySelectorAll(".cow-collapse-btn .collapse-icon");
+      icons.forEach(ic => {
+        ic.style.transform = isAllCowsCollapsed ? "rotate(180deg)" : "rotate(0deg)";
+      });
+      const txt = document.getElementById("btnToggleAllCowsText");
+      const iconAll = document.querySelector("#btnToggleAllCows .toggle-icon");
+      if (txt) txt.textContent = isAllCowsCollapsed ? "Expand All" : "Collapse All";
+      if (iconAll) iconAll.style.transform = isAllCowsCollapsed ? "rotate(180deg)" : "rotate(0deg)";
+    }
+
+    function toggleSingleCow(rawId) {
+      const body = document.getElementById(`cowCardBody_${rawId}`);
+      const btn = document.getElementById(`btnCollapseCow_${rawId}`);
+      if (!body) return;
+      const isHidden = body.style.display === "none";
+      body.style.display = isHidden ? "block" : "none";
+      if (btn) {
+        const icon = btn.querySelector(".collapse-icon");
+        if (icon) {
+          icon.style.transform = isHidden ? "rotate(0deg)" : "rotate(180deg)";
+        }
+      }
+      updateAllCowsToggleState();
+    }
+
+    function updateAllCowsToggleState() {
+      const bodies = Array.from(document.querySelectorAll(".cow-card-body"));
+      if (bodies.length === 0) return;
+      const allHidden = bodies.every(b => b.style.display === "none");
+      isAllCowsCollapsed = allHidden;
+      const txt = document.getElementById("btnToggleAllCowsText");
+      const iconAll = document.querySelector("#btnToggleAllCows .toggle-icon");
+      if (txt) txt.textContent = isAllCowsCollapsed ? "Expand All" : "Collapse All";
+      if (iconAll) iconAll.style.transform = isAllCowsCollapsed ? "rotate(180deg)" : "rotate(0deg)";
+    }
+
+    function renderPaginationBar(containerId) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      const totalCount = filteredCowsCache ? filteredCowsCache.length : 0;
+      const totalPages = (cowsPerPage === 'all' || totalCount === 0) ? 1 : Math.max(1, Math.ceil(totalCount / cowsPerPage));
+
+      let startIdx = 0;
+      let endIdx = totalCount;
+      if (cowsPerPage !== 'all' && totalCount > 0) {
+        startIdx = (currentPage - 1) * cowsPerPage;
+        endIdx = Math.min(startIdx + cowsPerPage, totalCount);
+      }
+      const infoText = totalCount === 0 ? "0-0 of 0" : `${startIdx + 1}-${endIdx} of ${totalCount}`;
+
+      const isFirstDisabled = currentPage <= 1 || totalCount === 0;
+      const isLastDisabled = currentPage >= totalPages || totalCount === 0;
+
+      container.innerHTML = `
+        <div style="display: flex; align-items: center; justify-content: flex-end; gap: 14px; width: 100%;">
+          <!-- Items per page -->
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <span style="font-weight: 600; color: #475569; font-size: 12px;">Items per page:</span>
+            <select onchange="changeCowsPerPage(this.value)" style="padding: 3px 8px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 12px; font-weight: 700; color: #1e293b; background: #ffffff; cursor: pointer; outline: none;">
+              <option value="5" ${cowsPerPage === 5 ? 'selected' : ''}>5</option>
+              <option value="10" ${cowsPerPage === 10 ? 'selected' : ''}>10</option>
+              <option value="25" ${cowsPerPage === 25 ? 'selected' : ''}>25</option>
+              <option value="50" ${cowsPerPage === 50 ? 'selected' : ''}>50</option>
+              <option value="all" ${cowsPerPage === 'all' ? 'selected' : ''}>All</option>
+            </select>
+          </div>
+          <!-- Info text -->
+          <div style="font-weight: 700; color: #1e293b; font-size: 12px; min-width: 80px; text-align: center;">
+            ${infoText}
+          </div>
+          <!-- Page nav buttons -->
+          <div style="display: flex; align-items: center; gap: 4px;">
+            <button type="button" class="pg-nav-btn" onclick="goToPage(1)" ${isFirstDisabled ? 'disabled' : ''} title="First Page">|&lt;</button>
+            <button type="button" class="pg-nav-btn" onclick="goToPage(${currentPage - 1})" ${isFirstDisabled ? 'disabled' : ''} title="Previous Page">&lt;</button>
+            <button type="button" class="pg-nav-btn" onclick="goToPage(${currentPage + 1})" ${isLastDisabled ? 'disabled' : ''} title="Next Page">&gt;</button>
+            <button type="button" class="pg-nav-btn" onclick="goToPage(${totalPages})" ${isLastDisabled ? 'disabled' : ''} title="Last Page">&gt;|</button>
+          </div>
+          <!-- Collapse All / Expand All (Right-aligned to match Transition placement) -->
+          <div style="margin-left: 6px; padding-left: 10px; border-left: 1.5px solid #e2e8f0;">
+            <button type="button" id="btnToggleAllCows" onclick="toggleAllCows()" class="btn-toggle-all">
+              <svg class="toggle-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transform: ${isAllCowsCollapsed ? 'rotate(180deg)' : 'rotate(0deg)'};">
+                <polyline points="18 15 12 9 6 15"></polyline>
+              </svg>
+              <span id="btnToggleAllCowsText">${isAllCowsCollapsed ? 'Expand All' : 'Collapse All'}</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectRecord(rawId) {
+      selectedRecordId = Number(rawId);
+      const cowSelect = document.getElementById("cowSelect");
+      if (cowSelect) cowSelect.value = selectedRecordId;
+      updateComboboxLabel();
+      const rec = liverData.find(d => d.raw_id === selectedRecordId);
+      if (rec) {
+        autoDetectStage(rec.cow_id);
+      }
+
+      const idx = filteredCowsCache.findIndex(c => c.raw_id === selectedRecordId);
+      if (idx !== -1) {
+        if (cowsPerPage !== 'all') {
+          const targetPage = Math.floor(idx / cowsPerPage) + 1;
+          if (targetPage !== currentPage) {
+            currentPage = targetPage;
+          }
+        }
+        renderDashboard();
+        highlightCowCard(selectedRecordId);
+      } else {
+        renderDashboard();
+      }
+    }
+
+    function highlightCowCard(rawId) {
+      document.querySelectorAll('.cow-card-item').forEach(card => {
+        card.style.borderColor = '#e2e8f0';
+        card.style.boxShadow = '0 2px 6px rgba(0,0,0,0.03)';
+      });
+      const body = document.getElementById(`cowCardBody_${rawId}`);
+      if (body && body.style.display === "none") {
+        toggleSingleCow(rawId);
+      }
+      const target = document.getElementById(`cowCard_${rawId}`);
+      if (target) {
+        target.style.borderColor = '#0284c7';
+        target.style.boxShadow = '0 0 0 3px rgba(2, 132, 199, 0.2), 0 4px 12px rgba(0,0,0,0.08)';
+        setTimeout(() => {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 50);
+      }
+    }
+
+    function autoDetectStage(cowId) {
+      // If cowId indicates vers/fresh, automatically set Fresh mode
+      const lower = String(cowId).toLowerCase();
+      if (lower.includes("vers") || lower.includes("fresh")) {
+        setStage(true);
+      } else if (lower.includes("close") || lower.includes("cup")) {
+        setStage(false);
+      }
+    }
+
+    function updateActivePill() {
+      document.querySelectorAll(".cow-pill-btn").forEach(btn => {
+        if (Number(btn.dataset.rawId) === selectedRecordId) {
+          btn.classList.add("active");
+        } else {
+          btn.classList.remove("active");
+        }
+      });
+    }
+
+    function onCowSelectChange() {
+      const val = Number(document.getElementById("cowSelect").value);
+      selectRecord(val);
+    }
+
+    function toggleStage() {
+      setStage(!isFreshMode);
+    }
+
+    function onStageToggleChange() {
+      setStage(document.getElementById("stageToggle").checked);
+    }
+
+    function setStage(isFresh) {
+      isFreshMode = isFresh;
+      document.getElementById("stageToggle").checked = isFresh;
+      const lbl = document.getElementById("stageLabel");
+      lbl.textContent = isFresh ? "Fresh" : "Close up";
+      lbl.style.color = isFresh ? "#d97706" : "#0284c7";
+      renderDashboard();
+    }
+
+    function getMeasuredLiverKeys(rec) {
+      const allKeys = ["AST", "GGT", "ALB", "TP", "GLB", "AG", "TC", "GLU", "NEFA", "NEFA_TC"];
+      if (!rec) return [];
+      return allKeys.filter(k => rec[k] !== null && rec[k] !== undefined && !isNaN(rec[k]));
+    }
+
+    function createSingleCowCard(record) {
+      const isSelected = record.raw_id === selectedRecordId;
+      const card = document.createElement("div");
+      card.className = "report-card cow-card-item";
+      card.id = `cowCard_${record.raw_id}`;
+      card.style.cssText = `border-radius: 12px; border: 1.5px solid ${isSelected ? '#0284c7' : '#e2e8f0'}; box-shadow: ${isSelected ? '0 0 0 3px rgba(2, 132, 199, 0.18), 0 4px 12px rgba(0,0,0,0.06)' : '0 2px 6px rgba(0,0,0,0.03)'}; background: #ffffff; padding: 22px 28px 24px; scroll-margin-top: 135px; transition: all 0.2s ease;`;
+
+      let stageTxt = "-";
+      if (record.dim !== null && record.dim !== undefined && record.dim !== "") {
+        stageTxt = record.dim < 0 ? "Close-up" : "Fresh";
+      }
+      const dimTxt = (record.dim !== null && record.dim !== undefined && record.dim !== "")
+        ? `DIM: ${record.dim > 0 ? '+' : ''}${record.dim}d`
+        : "DIM: -";
+
+      card.innerHTML = `
+        <div class="cow-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0;">
+          <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <div class="cow-title" style="font-size: 19px; font-weight: 800; color: #0f172a; margin-right: 4px;">Cow ID: ${record.cow_id}</div>
+            <div style="display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 11.5px;">
+              <span style="background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; padding: 2px 8px; border-radius: 4px; font-weight: 700;">Slide: ${record.slide || "Liver Fxn 2"}</span>
+              <span style="background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; padding: 2px 8px; border-radius: 4px; font-weight: 600;">Farm: ${record.farm_id || selectedFarm || '-'}</span>
+              <span style="background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; padding: 2px 8px; border-radius: 4px; font-weight: 600;">Stage: ${stageTxt}</span>
+              <span style="background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; padding: 2px 8px; border-radius: 4px; font-weight: 600;">${dimTxt}</span>
+              <span style="background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; padding: 2px 8px; border-radius: 4px; font-weight: 600;">Parity: ${record.parity != null ? record.parity : '-'}</span>
+              <span style="background: #f8fafc; color: #475569; border: 1px solid #e2e8f0; padding: 2px 8px; border-radius: 4px; font-weight: 600;">Date: ${record.date_display || record.date || '-'}</span>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <button type="button" class="cow-profile-btn" onclick="openCowProfileDrawer(${record.raw_id})" title="View & Edit Individual Profile">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+              <span>Cow Profile</span>
+            </button>
+            <button type="button" class="cow-collapse-btn" id="btnCollapseCow_${record.raw_id}" onclick="toggleSingleCow(${record.raw_id})" title="Toggle Card Body">
+              <svg class="collapse-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transform: ${isAllCowsCollapsed ? 'rotate(180deg)' : 'rotate(0deg)'};">
+                <polyline points="18 15 12 9 6 15"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="cow-card-body" id="cowCardBody_${record.raw_id}" style="display: ${isAllCowsCollapsed ? 'none' : 'block'};">
+          <!-- 8 Liver Function & Metabolic Parameters -->
+          <div class="gauge-list" id="liverList_${record.raw_id}"></div>
+
+          <!-- Left-aligned Action Strip -->
+          <div style="margin-top: 16px; display: flex; align-items: center;">
+            <button class="standards-edit-btn" onclick="openStandardsModal()" title="Edit Standards & Reference Ranges">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+              </svg>
+              <span>Edit</span>
+            </button>
+          </div>
+        </div>
+      `;
+
+      const listContainer = card.querySelector(`#liverList_${record.raw_id}`);
+      const paramKeys = getMeasuredLiverKeys(record);
+      paramKeys.forEach(key => {
+        listContainer.appendChild(createGaugeRow(key, record[key]));
+      });
+
+      return card;
+    }
+
+    function renderDashboard() {
+      const container = document.getElementById("cowCardsContainer");
+      if (!container) return;
+      container.innerHTML = "";
+
+      const totalCount = filteredCowsCache ? filteredCowsCache.length : 0;
+      const totalPages = (cowsPerPage === 'all' || totalCount === 0) ? 1 : Math.max(1, Math.ceil(totalCount / cowsPerPage));
+      if (currentPage > totalPages) currentPage = totalPages;
+      if (currentPage < 1) currentPage = 1;
+
+      renderPaginationBar("paginationTop");
+
+      if (totalCount === 0) {
+        container.innerHTML = `
+          <div style="background: #ffffff; padding: 48px; border-radius: 12px; border: 1px dashed #cbd5e1; text-align: center; color: #64748b; font-size: 14px; font-weight: 600;">
+            No liver function test records found for the selected filters.
+          </div>
+        `;
+        return;
+      }
+
+      let startIdx = 0;
+      let endIdx = totalCount;
+      if (cowsPerPage !== 'all') {
+        startIdx = (currentPage - 1) * cowsPerPage;
+        endIdx = Math.min(startIdx + cowsPerPage, totalCount);
+      }
+
+      const pageCows = filteredCowsCache.slice(startIdx, endIdx);
+      pageCows.forEach(rec => {
+        container.appendChild(createSingleCowCard(rec));
+      });
+    }
+
+    // Dynamic scale expansion when measurement value exceeds or approaches default range
+    function getDynamicGaugeScale(cfg, val) {
+      if (val === null || val === undefined || isNaN(val)) {
+        return { min: cfg.min, max: cfg.max, ticks: [...cfg.ticks] };
+      }
+
+      const defaultSpan = cfg.max - cfg.min;
+      if (defaultSpan <= 0) {
+        return { min: cfg.min, max: cfg.max, ticks: [...cfg.ticks] };
+      }
+
+      // Proximity threshold: 8% from edges
+      const nearThreshold = defaultSpan * 0.08;
+      // Extra safety margin: 15% of default range
+      const extraMargin = defaultSpan * 0.15;
+
+      let needExtendMin = false;
+      let needExtendMax = false;
+      let dispMin = cfg.min;
+      let dispMax = cfg.max;
+
+      // 1. Lower boundary check (avoid extending below 0 if parameter is strictly non-negative)
+      const canExtendLower = !(cfg.min === 0 && val >= 0);
+      if (canExtendLower && (val < cfg.min || (val - cfg.min) < nearThreshold)) {
+        let rawMin = val - extraMargin;
+        if (cfg.min >= 0 && rawMin < 0) rawMin = 0;
+        dispMin = rawMin;
+        needExtendMin = true;
+      }
+
+      // 2. Upper boundary check
+      if (val > cfg.max || (cfg.max - val) < nearThreshold) {
+        dispMax = val + extraMargin;
+        needExtendMax = true;
+      }
+
+      // 3. Round to clean, readable numbers ONLY if extended
+      const decimals = cfg.decimals || 0;
+      if (needExtendMin) {
+        if (decimals === 0) {
+          let roundUnit = (defaultSpan >= 5000) ? 500 : (defaultSpan >= 1000 ? 100 : (defaultSpan >= 200 ? 50 : 10));
+          dispMin = Math.floor(dispMin / roundUnit) * roundUnit;
+        } else if (decimals === 1) {
+          const roundUnit = (defaultSpan >= 5) ? 0.5 : 0.2;
+          dispMin = parseFloat((Math.floor(dispMin / roundUnit) * roundUnit).toFixed(1));
+        } else if (decimals === 2) {
+          const roundUnit = (defaultSpan >= 1.0) ? 0.1 : 0.05;
+          dispMin = parseFloat((Math.floor(dispMin / roundUnit) * roundUnit).toFixed(2));
+        } else {
+          const roundUnit = 0.1;
+          dispMin = parseFloat((Math.floor(dispMin / roundUnit) * roundUnit).toFixed(decimals));
+        }
+        if (cfg.min >= 0 && dispMin < 0) dispMin = 0;
+        dispMin = Math.min(dispMin, cfg.min);
+      }
+
+      if (needExtendMax) {
+        if (decimals === 0) {
+          let roundUnit = (defaultSpan >= 5000) ? 500 : (defaultSpan >= 1000 ? 100 : (defaultSpan >= 200 ? 50 : 10));
+          dispMax = Math.ceil(dispMax / roundUnit) * roundUnit;
+        } else if (decimals === 1) {
+          const roundUnit = (defaultSpan >= 5) ? 0.5 : 0.2;
+          dispMax = parseFloat((Math.ceil(dispMax / roundUnit) * roundUnit).toFixed(1));
+        } else if (decimals === 2) {
+          const roundUnit = (defaultSpan >= 1.0) ? 0.1 : 0.05;
+          dispMax = parseFloat((Math.ceil(dispMax / roundUnit) * roundUnit).toFixed(2));
+        } else {
+          const roundUnit = 0.1;
+          dispMax = parseFloat((Math.ceil(dispMax / roundUnit) * roundUnit).toFixed(decimals));
+        }
+        dispMax = Math.max(dispMax, cfg.max);
+      }
+
+      // 4. Adjust ticks (prevent tick label overlap: skip if within 5% of existing tick)
+      let newTicks = [...cfg.ticks];
+      const curSpan = dispMax - dispMin;
+      const minTickGap = curSpan * 0.05;
+
+      if (dispMin < cfg.min) {
+        const tooClose = newTicks.some(t => Math.abs(t - dispMin) < minTickGap);
+        if (!tooClose) newTicks.unshift(dispMin);
+      }
+      if (dispMax > cfg.max) {
+        const tooClose = newTicks.some(t => Math.abs(t - dispMax) < minTickGap);
+        if (!tooClose) newTicks.push(dispMax);
+      }
+      newTicks.sort((a, b) => a - b);
+
+      return { min: dispMin, max: dispMax, ticks: newTicks };
+    }
+
+    function getLiverZoneEval(itemKey, val) {
+      if (val === null || val === undefined || isNaN(val) || !window.BoviData) return { status: "neutral" };
+      const cfg = liverConfigs[itemKey];
+      const stageCfg = isFreshMode ? cfg.fresh : cfg.closeUp;
+      if (stageCfg.portalStage) return BoviData.evaluateThresholdStage(stageCfg.portalStage, val);
+      const synthStage = { min: stageCfg.normalMin, target: "-", max: stageCfg.normalMax };
+      return BoviData.evaluateThresholdStage(synthStage, val);
+    }
+
+    function buildLiverZonesSvgRects(stageCfg, dispScale, scaleVal, barY, barH, rxRadius) {
+      const zones = [];
+      const stageObj = stageCfg.portalStage || { min: stageCfg.normalMin, target: "-", max: stageCfg.normalMax };
+      if (window.BoviData) {
+        const desc = BoviData.describeThresholdZones(stageObj);
+        if (desc.mode === "lower_risk") {
+          const highVal = (desc.target !== null && desc.target !== undefined) ? desc.target : desc.max;
+          zones.push({ from: dispScale.min, to: desc.min, color: "#ef4444" });
+          zones.push({ from: desc.min, to: highVal, color: "#f59e0b" });
+          zones.push({ from: highVal, to: dispScale.max, color: "#10b981" });
+        } else if (desc.mode === "upper_risk") {
+          const lowVal = (desc.target !== null && desc.target !== undefined) ? desc.target : desc.min;
+          zones.push({ from: dispScale.min, to: lowVal, color: "#10b981" });
+          zones.push({ from: lowVal, to: desc.max, color: "#f59e0b" });
+          zones.push({ from: desc.max, to: dispScale.max, color: "#ef4444" });
+        } else {
+          if (desc.min > dispScale.min) zones.push({ from: dispScale.min, to: desc.min, color: "#ef4444" });
+          zones.push({ from: desc.min, to: desc.max, color: "#10b981" });
+          if (desc.max < dispScale.max) zones.push({ from: desc.max, to: dispScale.max, color: "#ef4444" });
+        }
+      } else {
+        if (stageCfg.normalMin > dispScale.min) zones.push({ from: dispScale.min, to: stageCfg.normalMin, color: "#ef4444" });
+        zones.push({ from: stageCfg.normalMin, to: stageCfg.normalMax, color: "#10b981" });
+        if (stageCfg.normalMax < dispScale.max) zones.push({ from: stageCfg.normalMax, to: dispScale.max, color: "#ef4444" });
+      }
+      const rVal = rxRadius || 3.5;
+      return zones.map((z, idx) => {
+        const x0 = scaleVal(Math.max(dispScale.min, Math.min(dispScale.max, z.from)));
+        const x1 = scaleVal(Math.max(dispScale.min, Math.min(dispScale.max, z.to)));
+        const w = Math.max(0, x1 - x0);
+        if (w <= 0) return "";
+        const rx = (idx === 0 || idx === zones.length - 1) ? rVal : 0;
+        return `<rect x="${x0}" y="${barY}" width="${w}" height="${barH}" fill="${z.color}" rx="${rx}" />`;
+      }).join("");
+    }
+
+    function createGaugeRow(itemKey, val) {
+      const cfg = liverConfigs[itemKey];
+      const row = document.createElement("div");
+      row.className = "gauge-row";
+
+      // Label Col
+      const labelCol = document.createElement("div");
+      labelCol.className = "gauge-label-col";
+      const unitStr = cfg.unit ? ` ${cfg.unit}` : "";
+      const valStr = (val !== null && val !== undefined) ? `${val.toFixed(cfg.decimals)}${unitStr}` : "-";
+      const ev = getLiverZoneEval(itemKey, val);
+      const valColor = ev.status === "red" ? "#dc2626" : (ev.status === "yellow" ? "#d97706" : (ev.status === "green" ? "#15803d" : "#0f172a"));
+      labelCol.innerHTML = `
+        <div class="gauge-param-name">${cfg.title}:</div>
+        <div class="gauge-param-val" style="color: ${valColor};">${valStr}</div>
+      `;
+      row.appendChild(labelCol);
+
+      // SVG Col
+      const svgCol = document.createElement("div");
+      svgCol.className = "gauge-svg-col";
+
+      const svgW = 860;
+      const svgH = 38;
+      const padL = 10, padR = 20;
+      const barY = 10, barH = 7;
+      const plotW = svgW - padL - padR;
+
+      // Dynamic scale extension if value exceeds or nears default range
+      const dispScale = getDynamicGaugeScale(cfg, val);
+
+      const scaleVal = v => {
+        const clamped = Math.max(dispScale.min, Math.min(dispScale.max, v));
+        return padL + ((clamped - dispScale.min) / (dispScale.max - dispScale.min)) * plotW;
+      };
+
+      // Determine Zones based on Stage (Close-up vs Fresh)
+      const stageCfg = isFreshMode ? cfg.fresh : cfg.closeUp;
+
+      let svgHtml = `<svg viewBox="0 0 ${svgW} ${svgH}">`;
+      svgHtml += buildLiverZonesSvgRects(stageCfg, dispScale, scaleVal, barY, barH, 3.5);
+
+      // 2. Tick Lines and Labels
+      dispScale.ticks.forEach(t => {
+        const tx = scaleVal(t);
+        svgHtml += `<line x1="${tx}" y1="${barY + barH}" x2="${tx}" y2="${barY + barH + 5}" stroke="#94a3b8" stroke-width="1.2" />`;
+        svgHtml += `<text x="${tx}" y="${barY + barH + 16}" text-anchor="middle" font-size="10.5" fill="#64748b" font-weight="500">${t}</text>`;
+      });
+
+      // 3. Black Marker Pin
+      if (val !== null && val !== undefined) {
+        const pinX = scaleVal(val);
+        const pinY = barY + barH / 2;
+        svgHtml += `
+          <g class="gauge-pin" data-item="${cfg.title}" data-val="${val}" data-unit="${cfg.unit}" style="cursor: pointer;">
+            <circle cx="${pinX}" cy="${pinY}" r="9" fill="#000000" stroke="#ffffff" stroke-width="2" />
+          </g>
+        `;
+      }
+
+      svgHtml += `</svg>`;
+      svgCol.innerHTML = svgHtml;
+      row.appendChild(svgCol);
+
+      // Tooltip
+      const pin = svgCol.querySelector(".gauge-pin");
+      if (pin) {
+        pin.addEventListener("mouseenter", e => {
+          const tt = document.getElementById("gaugeTooltip");
+          const isRisk = (val < normMin || val > normMax);
+          const statusText = isRisk ? '<span style="color: #f87171;">⚠️ Abnormal</span>' : '<span style="color: #4ade80;">✓ Normal</span>';
+          tt.innerHTML = `<b>${cfg.title}</b>: ${val}${unitStr} (${statusText})`;
+          tt.style.display = "block";
+          positionTooltip(e, tt);
+        });
+        pin.addEventListener("mousemove", e => {
+          const tt = document.getElementById("gaugeTooltip");
+          positionTooltip(e, tt);
+        });
+        pin.addEventListener("mouseleave", () => {
+          document.getElementById("gaugeTooltip").style.display = "none";
+        });
+      }
+
+      return row;
+    }
+
+    function positionTooltip(e, tt) {
+      tt.style.left = (e.pageX + 12) + "px";
+      tt.style.top = (e.pageY - 28) + "px";
+    }
+
+    /* Standards Modal Functions */
+    function openStandardsModal() {
+      const stageName = isFreshMode ? "Fresh" : "Close-up";
+      document.getElementById("modalStageName").textContent = stageName;
+      const list = document.getElementById("standardsInpList");
+      list.innerHTML = "";
+
+      const paramKeys = ["AST", "GGT", "ALB", "TP", "GLB", "AG", "TC", "GLU", "NEFA", "NEFA_TC"];
+      paramKeys.forEach(k => {
+        const cfg = liverConfigs[k];
+        const sc = isFreshMode ? cfg.fresh : cfg.closeUp;
+        const row = document.createElement("div");
+        row.style.cssText = "display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #f8fafc; border: 1px solid var(--border); border-radius: 6px; font-size: 12px;";
+        row.innerHTML = `
+          <span style="font-weight: 700; color: #1e293b;">${cfg.title} (${cfg.unit || '-'}):</span>
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <input type="number" id="inp_${k}_min" value="${sc.normalMin}" step="${k === 'NEFA' ? '0.001' : (k === 'AG' || k === 'TC' || k === 'NEFA_TC' ? '0.01' : (cfg.decimals > 0 ? '0.1' : '1'))}" style="width: 70px; padding: 2px 6px; border: 1px solid var(--border); border-radius: 4px; font-size: 12px; font-weight: 700;">
+            <span style="color: #94a3b8;">-</span>
+            <input type="number" id="inp_${k}_max" value="${sc.normalMax}" step="${k === 'NEFA' ? '0.001' : (k === 'AG' || k === 'TC' || k === 'NEFA_TC' ? '0.01' : (cfg.decimals > 0 ? '0.1' : '1'))}" style="width: 70px; padding: 2px 6px; border: 1px solid var(--border); border-radius: 4px; font-size: 12px; font-weight: 700;">
+          </div>
+        `;
+        list.appendChild(row);
+      });
+
+      document.getElementById("standardsModal").classList.add("open");
+    }
+
+    function closeStandardsModal() {
+      document.getElementById("standardsModal").classList.remove("open");
+    }
+
+    function saveStandards() {
+      const paramKeys = ["AST", "GGT", "ALB", "TP", "GLB", "AG", "TC", "GLU", "NEFA", "NEFA_TC"];
+      for (let k of paramKeys) {
+        const minVal = parseFloat(document.getElementById(`inp_${k}_min`).value);
+        const maxVal = parseFloat(document.getElementById(`inp_${k}_max`).value);
+        if (isNaN(minVal) || isNaN(maxVal)) {
+          alert(`Please enter valid numbers for ${k}.`);
+          return;
+        }
+        const sc = isFreshMode ? liverConfigs[k].fresh : liverConfigs[k].closeUp;
+        sc.normalMin = minVal;
+        sc.normalMax = maxVal;
+        sc.portalStage = null;
+      }
+      closeStandardsModal();
+      renderDashboard();
+    }
+
+    function resetStandardsToDefault() {
+      liverConfigs = JSON.parse(JSON.stringify(defaultLiverConfigs));
+      closeStandardsModal();
+      renderDashboard();
+    }
+
+    function setupLiverRecordSync() {
+      if (!window.BoviData || typeof BoviData.registerRecordSync !== "function") return;
+      BoviData.registerRecordSync({
+        applyOverride: function (ov) {
+          var changed = false;
+          liverData.forEach(function (d) {
+            if (String(d.raw_id) === String(ov.raw_id)) {
+              if (ov.dim !== undefined && d.dim !== ov.dim) { d.dim = ov.dim; changed = true; }
+              if (ov.parity !== undefined && d.parity !== ov.parity) { d.parity = ov.parity; changed = true; }
+            }
+          });
+          return changed;
+        },
+        onSynced: function () {
+          renderDashboard();
+          updateComboboxLabel();
+        }
+      });
+    }
+    function applyPortalThresholdsToLiver(thresholdsMap) {
+      if (!thresholdsMap || !window.BoviData) return;
+      const keyMap = {
+        AST: "AST",
+        GGT: "GGT",
+        ALB: "Albumin",
+        TP: "Total Protein",
+        GLB: "Globulin",
+        AG: "A/G ratio",
+        TC: "Total Cholesterol",
+        GLU: "Glucose",
+        NEFA: "NEFA",
+        NEFA_TC: "NEFA / Cholesterol ratio"
+      };
+      Object.keys(keyMap).forEach(k => {
+        const cfg = liverConfigs[k];
+        if (!cfg) return;
+        const spec = BoviData.findThresholdSpec("Liver Function", keyMap[k], thresholdsMap);
+        if (!spec) return;
+        const syncStage = (stObj, stageCfg) => {
+          if (!stObj || !stageCfg) return;
+          stageCfg.portalStage = stObj;
+          const desc = BoviData.describeThresholdZones(stObj);
+          const lo = BoviData._toNumOrNull(stObj.min);
+          const hi = BoviData._toNumOrNull(stObj.max);
+          const tar = BoviData._toNumOrNull(stObj.target);
+          if (desc.mode === "lower_risk") {
+            stageCfg.normalMin = tar !== null ? tar : (lo !== null ? lo : stageCfg.normalMin);
+            stageCfg.normalMax = cfg.max;
+          } else if (desc.mode === "upper_risk") {
+            stageCfg.normalMin = cfg.min;
+            stageCfg.normalMax = tar !== null ? tar : (hi !== null ? hi : stageCfg.normalMax);
+          } else {
+            if (lo !== null) stageCfg.normalMin = lo;
+            if (hi !== null) stageCfg.normalMax = hi;
+          }
+        };
+        if (spec.pre) syncStage(spec.pre, cfg.closeUp);
+        if (spec.post) syncStage(spec.post, cfg.fresh);
+      });
+      if (currentRecord) {
+        renderDashboard();
+        const ov = document.getElementById("pdfExportOverlay");
+        if (ov && ov.style.display === "block") renderLiverPdfGauges(currentRecord);
+      }
+    }
+
+    window.onload = function () {
+      init();
+      setupLiverRecordSync();
+      if (window.BoviData && typeof BoviData.registerThresholdSync === "function") {
+        BoviData.registerThresholdSync(applyPortalThresholdsToLiver);
+      }
+    };
+  
+    // ==========================================
+    // Searchable Combobox & Drawer & PDF Export
+    // ==========================================
+    let filteredCowsCache = [];
+    let currentEditParity = 2;
+
+    function toggleCowDropdown(forceClose = false) {
+      const menu = document.getElementById("cowDropdownMenu");
+      const arrow = document.getElementById("cowTriggerArrow");
+      if (!menu) return;
+
+      if (forceClose || menu.style.display === "block") {
+        menu.style.display = "none";
+        if (arrow) arrow.style.transform = "rotate(0deg)";
+      } else {
+        menu.style.display = "block";
+        if (arrow) arrow.style.transform = "rotate(180deg)";
+        const searchInput = document.getElementById("cowSearchInput");
+        if (searchInput) {
+          searchInput.value = "";
+          searchInput.focus();
+        }
+        filterCowOptions("");
+      }
+    }
+
+    document.addEventListener("click", function(e) {
+      const wrapper = document.getElementById("cowComboboxWrapper");
+      if (wrapper && !wrapper.contains(e.target)) {
+        toggleCowDropdown(true);
+      }
+    });
+
+    function filterCowOptions(query) {
+      const q = (query !== undefined ? query : document.getElementById("cowSearchInput").value || "").toLowerCase().trim();
+      const list = document.getElementById("cowOptionsList");
+      if (!list) return;
+      list.innerHTML = "";
+
+      const matching = filteredCowsCache.filter(c => {
+        if (!q) return true;
+        const text = `${c.cow_id} ${c.date_display} ${c.date}`.toLowerCase();
+        return text.includes(q);
+      });
+
+      if (matching.length === 0) {
+        list.innerHTML = '<div style="padding: 10px; font-size: 12px; color: #94a3b8; text-align: center;">No matching cows found</div>';
+        return;
+      }
+
+      matching.forEach(c => {
+        const item = document.createElement("div");
+        item.className = "cow-combobox-opt" + (c.raw_id === selectedRecordId ? " selected" : "");
+        item.onclick = (e) => {
+          e.stopPropagation();
+          selectRecord(c.raw_id);
+          toggleCowDropdown(true);
+        };
+
+        const isFresh = String(c.cow_id).toLowerCase().includes("vers") || String(c.cow_id).toLowerCase().includes("fresh");
+        const stageBadge = isFresh ? '<span style="font-size: 10.5px; color: #0284c7; background: #e0f2fe; padding: 1px 6px; border-radius: 4px; font-weight: 700;">Fresh</span>' : '<span style="font-size: 10.5px; color: #15803d; background: #dcfce7; padding: 1px 6px; border-radius: 4px; font-weight: 700;">Close-up</span>';
+
+        item.innerHTML = `
+          <span><strong>${c.cow_id}</strong> <span style="font-size: 11px; color: #64748b;">(${c.date_display})</span></span>
+          ${stageBadge}
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    function updateComboboxLabel() {
+      const triggerLabel = document.getElementById("cowTriggerLabel");
+      if (!triggerLabel) return;
+      const rec = liverData.find(d => d.raw_id === selectedRecordId);
+      if (rec) {
+        triggerLabel.textContent = `${rec.cow_id} (${rec.date_display})`;
+      } else {
+        triggerLabel.textContent = "Select Cow";
+      }
+    }
+
+    // ==========================================
+    // Drawer: Cow Profile Functions
+    // ==========================================
+    
+    let currentEditStage = 'close-up';
+
+    function setDetailStage(stage) {
+      currentEditStage = stage;
+      const bClose = document.getElementById("btnDetailStageCloseUp");
+      const bFresh = document.getElementById("btnDetailStageFresh");
+      if (bClose && bFresh) {
+        bClose.classList.toggle("active", stage === "close-up");
+        bFresh.classList.toggle("active", stage === "fresh");
+      }
+      // Re-evaluate drawer parameters against the selected stage
+      const rec = liverData.find(d => d.raw_id === selectedRecordId) || currentRecord;
+      if (rec) {
+        document.getElementById("modalParamStageNote").textContent = (stage === "fresh" ? "Fresh" : "Close-up") + " Range";
+        renderDrawerLiverParameters(rec, stage === "fresh");
+      }
+    }
+
+    function onDetailDimInput() {
+      const inp = document.getElementById("editDimInput");
+      if (!inp) return;
+      if (inp.value.includes("-")) {
+        inp.value = inp.value.replace(/-/g, "");
+        setDetailStage("close-up");
+      }
+    }
+
+    function openCowProfileDrawer(rawId) {
+      if (rawId != null) {
+        selectedRecordId = Number(rawId);
+        const cowSelect = document.getElementById("cowSelect");
+        if (cowSelect) cowSelect.value = selectedRecordId;
+        updateComboboxLabel();
+      }
+      const rec = liverData.find(d => d.raw_id === selectedRecordId) || currentRecord;
+      if (!rec) return;
+
+      const ms = document.getElementById("modalSlideName"); if (ms) ms.textContent = rec.slide || "Liver Function";
+      document.getElementById("modalCowId").textContent = rec.cow_id;
+      document.getElementById("modalFarmId").textContent = rec.farm_id;
+      document.getElementById("modalDate").textContent = rec.date_display || rec.date;
+      const isCloseUp = rec.stage === "close-up" || (rec.dim != null && rec.dim < 0) || (!isFreshMode && !rec.stage);
+      setDetailStage(isCloseUp ? "close-up" : "fresh");
+      document.getElementById("modalStage").textContent = isCloseUp ? "Close-up" : "Fresh";
+      document.getElementById("modalParamStageNote").textContent = (isCloseUp ? "Close-up" : "Fresh") + " Range";
+
+      document.getElementById("editDimInput").value = (rec.dim != null) ? Math.abs(rec.dim) : "";
+      currentEditParity = (rec.parity != null && rec.parity !== "") ? rec.parity : null;
+      setEditParityButtons(currentEditParity);
+
+      renderDrawerLiverParameters(rec, isFreshMode);
+
+      document.getElementById("detailModal").classList.add("open");
+    }
+
+    
+    function renderDrawerLiverParameters(rec, freshMode) {
+      const list = document.getElementById("modalItemsList");
+      if (!list || !rec) return;
+      list.innerHTML = "";
+
+      const paramKeys = getMeasuredLiverKeys(rec);
+      paramKeys.forEach(k => {
+        const cfg = liverConfigs[k];
+        const val = rec[k];
+        const row = document.createElement("div");
+        row.style.cssText = "display: flex; justify-content: space-between; align-items: center; padding: 5px 8px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 13px;";
+
+        const left = document.createElement("span");
+        left.style.cssText = "font-weight: 600; color: #334155;";
+        left.textContent = cfg.title;
+
+        const right = document.createElement("div");
+        right.style.cssText = "display: flex; align-items: center; gap: 8px;";
+
+        const valSpan = document.createElement("span");
+        valSpan.style.cssText = "font-weight: 700; color: #0f172a;";
+        const unitStr = cfg.unit ? ` ${cfg.unit}` : "";
+        if (val !== null && val !== undefined && !isNaN(val)) {
+          valSpan.textContent = `${Number(val).toFixed(cfg.decimals)}${unitStr}`;
+        } else {
+          valSpan.textContent = "-";
+        }
+        right.appendChild(valSpan);
+
+        // Status check against stage (Close-up vs Fresh)
+        if (val !== null && val !== undefined && !isNaN(val)) {
+          const stCfg = freshMode ? cfg.fresh : cfg.closeUp;
+          const isNormal = (val >= stCfg.normalMin && val <= stCfg.normalMax);
+          const badge = document.createElement("span");
+          badge.style.cssText = "font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 4px; display: inline-flex; align-items: center; gap: 2px;";
+          if (isNormal) {
+            badge.style.background = "#dcfce7"; badge.style.color = "#15803d";
+            badge.innerHTML = "&#10003; Normal";
+          } else {
+            badge.style.background = "#fee2e2"; badge.style.color = "#dc2626";
+            badge.innerHTML = "&#9888; Risk";
+          }
+          right.appendChild(badge);
+        }
+
+        row.appendChild(left);
+        row.appendChild(right);
+        list.appendChild(row);
+      });
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById("detailModal");
+      if (modal) modal.classList.remove("open");
+    }
+
+    function setEditParity(val) {
+      if (val !== null && val === currentEditParity) {
+        currentEditParity = null; // Toggle off to blank if clicked again
+      } else {
+        currentEditParity = val;
+      }
+      setEditParityButtons(currentEditParity);
+      saveLiverChanges();
+    }
+
+    function setEditParityButtons(val) {
+      const bNone = document.getElementById("btnParityNone");
+      const b1 = document.getElementById("btnParity1");
+      const b2 = document.getElementById("btnParity2");
+      if (bNone) bNone.classList.toggle("active", val == null);
+      if (b1) b1.classList.toggle("active", val === 1);
+      if (b2) b2.classList.toggle("active", val === 2 || (typeof val === "number" && val >= 2));
+    }
+
+    function saveLiverChanges() {
+      const rec = liverData.find(d => d.raw_id === selectedRecordId) || currentRecord;
+      if (!rec) return;
+
+      const dimVal = document.getElementById("editDimInput").value.trim();
+      if (dimVal !== "" && !isNaN(parseInt(dimVal, 10))) {
+        const absVal = Math.abs(parseInt(dimVal, 10));
+        rec.dim = (currentEditStage === "close-up") ? -absVal : absVal;
+      } else {
+        rec.dim = null; // Optional
+      }
+      rec.stage = currentEditStage;
+      rec.parity = currentEditParity;
+
+      // Automatically sync main dashboard stage toggle with drawer stage
+      setStage(currentEditStage === "fresh");
+      if (window.BoviData && typeof BoviData.publishRecordUpdate === "function") {
+        BoviData.publishRecordUpdate({ raw_id: rec.raw_id, dim: rec.dim, parity: rec.parity });
+      }
+
+      renderDashboard();
+      syncPeriodPresetSelect();
+      updateComboboxLabel();
+      openCowProfileDrawer();
+    }
+
+    // ==========================================
+    // PDF Export Modal Functions
+    // ==========================================
+    function openPdfExportModal() {
+      const overlay = document.getElementById("pdfExportOverlay");
+      if (!overlay) return;
+
+      const rec = liverData.find(d => d.raw_id === selectedRecordId) || currentRecord;
+      if (rec) {
+        document.getElementById("pdfCowId").textContent = rec.cow_id;
+        document.getElementById("pdfFarmName").textContent = rec.farm_id;
+        document.getElementById("pdfCowDate").textContent = rec.date_display || rec.date;
+        document.getElementById("pdfStageLabel").textContent = isFreshMode ? "Fresh" : "Close-up";
+      }
+
+      updatePdfCommentLive();
+      renderLiverPdfGauges(rec);
+
+      overlay.style.display = "block";
+      document.body.style.overflow = "hidden";
+    }
+
+    // Function 'closePdfExportModal' is now provided by js/bovidata-common.js
+    function updatePdfCommentLive() {
+      const val = document.getElementById("pdfTextInput").value;
+      const display = document.getElementById("pdfCommentDisplay");
+      if (val && val.trim().length > 0) {
+        display.textContent = val;
+        display.style.display = "block";
+      } else {
+        display.style.display = "none";
+        display.textContent = "";
+      }
+    }
+
+    function renderLiverPdfGauges(rec) {
+      const container = document.getElementById("pdfLiverGaugesList");
+      if (!container || !rec) return;
+      container.innerHTML = "";
+
+      const keys = getMeasuredLiverKeys(rec);
+      keys.forEach(k => {
+        const cfg = liverConfigs[k];
+        const val = rec[k];
+
+        const row = document.createElement("div");
+        row.style.cssText = "display: grid; grid-template-columns: 140px 1fr; align-items: center; gap: 14px; padding: 2px 0;";
+
+        const lbl = document.createElement("div");
+        lbl.style.cssText = "font-size: 11.5px; font-weight: 700; color: #1e293b; line-height: 1.25;";
+        const unitStr = cfg.unit ? ` ${cfg.unit}` : "";
+        lbl.innerHTML = `<div>${cfg.title}:</div><div style="font-size: 10.5px; color: #475569;">${val !== null && val !== undefined ? val.toFixed(cfg.decimals) + unitStr : '-'}</div>`;
+        row.appendChild(lbl);
+
+        const svgW = 520, svgH = 32;
+        const padL = 8, padR = 12;
+        const plotW = svgW - padL - padR;
+        const barY = 7, barH = 6.5;
+
+        const dispScale = getDynamicGaugeScale(cfg, val);
+
+        const scaleVal = v => {
+          const clamped = Math.max(dispScale.min, Math.min(dispScale.max, v));
+          return padL + ((clamped - dispScale.min) / (dispScale.max - dispScale.min)) * plotW;
+        };
+
+        const stageCfg = isFreshMode ? cfg.fresh : cfg.closeUp;
+
+        let svgHtml = `<svg viewBox="0 0 ${svgW} ${svgH}" width="100%" height="${svgH}" style="display:block;">`;
+        svgHtml += buildLiverZonesSvgRects(stageCfg, dispScale, scaleVal, barY, barH, 3);
+
+        // Value Circle
+        if (val !== null && val !== undefined && !isNaN(val)) {
+          const cx = scaleVal(val);
+          const cy = barY + barH / 2;
+          svgHtml += `<circle cx="${cx}" cy="${cy}" r="6.5" fill="#0f172a" stroke="#ffffff" stroke-width="2" />`;
+        }
+
+        // Ticks
+        dispScale.ticks.forEach(t => {
+          const tx = scaleVal(t);
+          svgHtml += `<line x1="${tx}" y1="${barY + barH}" x2="${tx}" y2="${barY + barH + 4}" stroke="#94a3b8" stroke-width="1" />`;
+          let labelStr = (cfg.decimals > 0 && t % 1 !== 0) ? t.toFixed(cfg.decimals) : String(t);
+          svgHtml += `<text x="${tx}" y="${barY + barH + 12}" font-size="8" fill="#64748b" text-anchor="middle" font-family="sans-serif">${labelStr}</text>`;
+        });
+
+        svgHtml += `</svg>`;
+        const svgWrapper = document.createElement("div");
+        svgWrapper.innerHTML = svgHtml;
+        row.appendChild(svgWrapper);
+
+        container.appendChild(row);
+      });
+    }
+
+  
+    // ==========================================
+    // Period Preset Selector (Past month, Past quarter, Past year, Full range)
+    // ==========================================
+    // Function 'parseDateStr' is now provided by js/bovidata-common.js
+    </script>
+
+  <!-- Detail Modal (Slide-in) -->
+  <div id="detailModal">
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px;">
+      <h3 style="font-size: 16px; font-weight: 700; color: #0f172a; margin: 0;">Measurement Detail</h3>
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <span style="font-size: 11px; background: #e0f2fe; color: #0369a1; padding: 2px 8px; border-radius: 9999px; font-weight: 700;">Liver Function</span>
+        <span class="modal-close" onclick="closeDetailModal()" style="position: static; font-size: 20px; cursor: pointer; color: #64748b; line-height: 1;">&times;</span>
+      </div>
+    </div>
+
+    <!-- Metadata Card -->
+    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; margin-bottom: 16px;">
+      <div style="display: grid; grid-template-columns: 80px 1fr; row-gap: 6px; font-size: 13px;">
+        <span style="color: #64748b; font-weight: 600;">Slide:</span>
+        <span style="color: #0f172a; font-weight: 700;" id="modalSlideName">Liver Function</span>
+        <span style="color: #64748b; font-weight: 600;">UserID:</span>
+        <span style="color: #0f172a; font-weight: 700;">m.vankleef</span>
+        <span style="color: #64748b; font-weight: 600;">FarmID:</span>
+        <span style="color: #0f172a; font-weight: 700;" id="modalFarmId">-</span>
+        <span style="color: #64748b; font-weight: 600;">CowID:</span>
+        <span style="color: #0284c7; font-weight: 800;" id="modalCowId">-</span>
+        <span style="color: #64748b; font-weight: 600;">Date:</span>
+        <span style="color: #334155; font-weight: 600;" id="modalDate">-</span>
+        <span style="color: #64748b; font-weight: 600;">Stage:</span>
+        <span style="color: #0f172a; font-weight: 700;" id="modalStage">-</span>
+      </div>
+    </div>
+
+    <!-- Editable Attributes -->
+    <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+      <h4 style="font-size: 12px; font-weight: 800; color: #0284c7; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px;">Editable Attributes</h4>
+      
+            <!-- Stage & DIM Block -->
+      <div style="margin-bottom: 14px; display: flex; flex-direction: column; gap: 8px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px 12px;">
+        <!-- Stage Toggle -->
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <label style="font-size: 13px; font-weight: 700; color: #334155;">Stage:</label>
+          <div style="display: flex; gap: 4px;">
+            <button type="button" id="btnDetailStageCloseUp" class="stage-pill-btn" onclick="setDetailStage('close-up')">Close-up</button>
+            <button type="button" id="btnDetailStageFresh" class="stage-pill-btn active" onclick="setDetailStage('fresh')">Fresh</button>
+          </div>
+        </div>
+        <!-- DIM Input -->
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <div style="display: flex; align-items: baseline; gap: 6px;">
+            <label for="editDimInput" style="font-size: 13px; font-weight: 700; color: #334155;">DIM (Days):</label>
+            <span style="font-size: 11px; color: #94a3b8; font-weight: 600;">(Optional)</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 4px;">
+            <input type="text" id="editDimInput" placeholder="-" style="width: 70px; padding: 4px 8px; border: 1.5px solid #cbd5e1; border-radius: 6px; font-size: 13.5px; font-weight: 700; text-align: center; outline: none; background: #ffffff;" oninput="onDetailDimInput()" onchange="saveLiverChanges()">
+            <span style="font-size: 12px; color: #64748b; font-weight: 600;">d</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
+        <div style="display: flex; align-items: baseline; gap: 6px;">
+          <label style="font-size: 13px; font-weight: 700; color: #334155;">Parity:</label>
+          <span style="font-size: 11px; color: #64748b; font-weight: 600;">(Optional)</span>
+        </div>
+        <div style="display: inline-flex; border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden; background: #f1f5f9; padding: 2px; gap: 2px;">
+          <button type="button" id="btnParityNone" class="parity-btn" onclick="setEditParity(null)" title="None / Unspecified">—</button>
+          <button type="button" id="btnParity1" class="parity-btn" onclick="setEditParity(1)">1</button>
+          <button type="button" id="btnParity2" class="parity-btn" onclick="setEditParity(2)">2+</button>
+        </div>
+      </div>
+
+      <button type="button" onclick="saveLiverChanges()" style="width: 100%; padding: 8px 12px; background: #0284c7; color: #ffffff; border: none; border-radius: 6px; font-size: 13px; font-weight: 700; cursor: pointer; transition: background 0.15s ease;">Save Changes</button>
+    </div>
+
+    <!-- Parameters List -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 6px;">
+      <h4 style="font-size: 13px; font-weight: 700; color: #334155; margin: 0;">Liver Function Parameters</h4>
+      <span style="font-size: 11px; color: #64748b; font-weight: 600;" id="modalParamStageNote">Close-up Range</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px;" id="modalItemsList"></div>
+  </div>
+
+  <!-- Export PDF Overlay Modal -->
+  <div id="pdfExportOverlay" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: #475569; z-index: 10000; overflow-y: auto;">
+    <!-- Top Action Bar -->
+    <div style="position: sticky; top: 0; z-index: 10010; background: #f8fafc; border-bottom: 1px solid #cbd5e1; padding: 12px 24px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: space-between; gap: 20px;">
+      
+      <!-- Text Area (Full width expandable) -->
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 4px;">
+        <label for="pdfTextInput" style="font-size: 11px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.05em;">
+          Report Recommendations / Explanation (Text Area):
+        </label>
+        <textarea id="pdfTextInput" rows="2" placeholder="Add text to your PDF. This can be recommendations for your customer or an explanation on the liver function indicators." style="width: 100%; border: 1.5px solid #cbd5e1; border-radius: 6px; padding: 8px 12px; font-size: 13px; color: #0f172a; resize: vertical; outline: none; transition: border-color 0.15s ease;" oninput="updatePdfCommentLive()"></textarea>
+      </div>
+
+      <!-- Action Buttons -->
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <button type="button" onclick="window.print()" style="display: flex; align-items: center; gap: 8px; padding: 10px 20px; background: #15803d; color: #ffffff; border: none; border-radius: 6px; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.1); transition: background 0.15s ease;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="12" y1="18" x2="12" y2="12"></line>
+            <line x1="9" y1="15" x2="15" y2="15"></line>
+          </svg>
+          <span>Download PDF</span>
+        </button>
+        <button type="button" onclick="closePdfExportModal()" style="display: flex; align-items: center; gap: 6px; padding: 10px 16px; background: #ffffff; color: #334155; border: 1.5px solid #cbd5e1; border-radius: 6px; font-size: 14px; font-weight: 700; cursor: pointer; transition: background 0.15s ease;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+          <span>Close</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- PDF Pages Container (A4 Printable Layout) -->
+    <div style="padding: 30px 0; display: flex; flex-direction: column; align-items: center; gap: 30px;">
+      
+      <!-- PAGE 1 (Liver Function Official Report Layout) -->
+      <div class="pdf-page" style="width: 210mm; min-height: 297mm; background: #ffffff; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3); padding: 16mm 18mm; box-sizing: border-box; display: flex; flex-direction: column; position: relative;">
+        <!-- Page Header -->
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 14px;">
+          <div>
+            <div style="font-size: 15px; font-weight: 800; color: #0284c7; letter-spacing: -0.02em;">BoviData Report</div>
+            <div style="font-size: 11px; color: #64748b; font-weight: 600;">Slide: Liver Function</div>
+          </div>
+          <div style="text-align: center;">
+            <h2 style="font-size: 18px; font-weight: 800; color: #0f172a; margin: 0;">Klevet Koeienpraktijk</h2>
+            <div style="font-size: 10px; color: #475569; margin-top: 3px;">
+              <img src="logo/logo_klevet.jpeg" alt="klevet koeienpraktijk" style="height: 22px; width: auto; vertical-align: middle; object-fit: contain;" /> &nbsp;|&nbsp; Derpt 14, 5476VW Vorstenbosch
+            </div>
+          </div>
+          <div style="text-align: right;">
+            <div style="font-size: 18px; font-weight: 900; color: #dc2626; font-style: italic; letter-spacing: -0.03em;">BoviLab</div>
+            <div style="font-size: 8px; font-weight: 700; color: #991b1b; letter-spacing: 0.05em; text-transform: uppercase;">On-Farm Blood Testing System</div>
+          </div>
+        </div>
+
+        <!-- Meta Sub-bar -->
+        <div style="display: flex; justify-content: space-between; font-size: 12px; color: #1e293b; margin-bottom: 16px; background: #f8fafc; padding: 8px 14px; border-radius: 6px; border: 1px solid #e2e8f0;">
+          <div><strong>Cow ID:</strong> <span id="pdfCowId" style="color: #0284c7; font-weight: 800;">-</span></div>
+          <div><strong>Farm:</strong> <span id="pdfFarmName">-</span></div>
+          <div><strong>Date:</strong> <span id="pdfCowDate">-</span></div>
+          <div><strong>Stage:</strong> <span id="pdfStageLabel" style="font-weight: 700; color: #0369a1;">Close-up</span></div>
+          <div><strong>Issued:</strong> <span id="pdfIssuedDate">06 November 2026</span></div>
+        </div>
+
+        <!-- Live Comment Box -->
+        <div id="pdfCommentDisplay" style="display: none; font-size: 11.5px; color: #1e293b; background: #f1f5f9; border-left: 3.5px solid #0284c7; padding: 8px 12px; margin-bottom: 16px; border-radius: 0 4px 4px 0; white-space: pre-wrap; line-height: 1.45;"></div>
+
+        <!-- Gauges List (Liver Function Official Report Box) -->
+        <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px 14px; background: #ffffff; margin-bottom: 16px; display: flex; flex-direction: column; gap: 10px;" id="pdfLiverGaugesList">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Page 1 Footer -->
+        <div style="margin-top: auto; padding-top: 10px; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; font-size: 9.5px; color: #94a3b8;">
+          <span>BoviData Management Platform &copy; 2026</span>
+          <span>Page 1 of 1</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>

@@ -45,7 +45,7 @@
 ### Stage 1: 開発環境立ち上げ & 現状の可視化
 | ID | Task | Status | Depends | Evidence / Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| `ENV-001` | `BoviPlatform_proto` 資産の取り込み・`.gitignore` 整備 | `Todo` | `GOV-004` | - |
+| `ENV-001` | `BoviPlatform_proto` 資産の取り込み・`.gitignore` 整備 | `Done` | `GOV-004` | `src/`, `migrations/`, `bovidata/`, `bovimemo/`, `device-management/`, `.gitignore`, `.assetsignore`, `logs/2026-12-17_05_env_import.md` |
 | `ENV-002` | ローカル D1 マイグレーション適用 & `wrangler dev` 起動確認 | `Todo` | `ENV-001` | - |
 | `DOC-001` | 現状リバースドキュメント作成（`architecture.md`, `db_schema.md`） | `Todo` | `ENV-001` | - |
 | `DOC-002` | 現状リバースドキュメント作成（`api_spec.md`, `frontend_mapping.md`） | `Todo` | `ENV-001` | - |

@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cloud DB View & API Console - FarmLabo BV Console</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .db-container {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .db-toolbar {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .db-toolbar-left, .db-toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .search-input {
+      padding: 6px 12px;
+      font-size: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      width: 260px;
+      outline: none;
+    }
+    .search-input:focus {
+      border-color: #059669;
+      box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.15);
+    }
+    .filter-select {
+      padding: 6px 10px;
+      font-size: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #ffffff;
+      outline: none;
+    }
+    .btn-action {
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      transition: all 0.15s;
+    }
+    .btn-primary {
+      background: #059669;
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background: #047857;
+    }
+    .btn-outline {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      color: #334155;
+    }
+    .btn-outline:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+    .db-table-wrapper {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      overflow-x: auto;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .db-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      text-align: left;
+    }
+    .db-table th {
+      background: #f8fafc;
+      color: #475569;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-bottom: 2px solid #e2e8f0;
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+    }
+    .db-table td {
+      padding: 7px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      white-space: nowrap;
+      color: #1e293b;
+    }
+    .db-table tr:hover td {
+      background: #f8fafc;
+    }
+    .cell-mono {
+      font-family: "Consolas", monospace;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+    .api-card {
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 8px;
+      padding: 16px 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .api-endpoint {
+      font-family: "Consolas", monospace;
+      background: #1e293b;
+      padding: 8px 12px;
+      border-radius: 6px;
+      color: #38bdf8;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 8px 0;
+    }
+    .badge-eu {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="portal-layout">
+    <!-- Sidebar Menu Pane (FarmLabo BV Console) -->
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="brand">
+          <div class="brand-icon" style="background: linear-gradient(135deg, #059669, #0d9488); color: white; font-weight: 800; font-size: 14px;">FL</div>
+          <div>
+            <div class="brand-name">FarmLabo BV</div>
+            <div class="brand-sub">European Distributor Hub</div>
+          </div>
+        </div>
+
+        <!-- Language Selector -->
+        <div class="lang-selector">
+          <a href="../JP/index.html" title="Switch to Japanese Master">日本語</a>
+          <a href="../EN/index.html" class="active" title="English Console">English</a>
+          <a href="../KR/index.html" title="Switch to Korean Master">한국어</a>
+        </div>
+
+        <!-- FL Management Scope -->
+        <div class="nav-section">
+          <span class="nav-label">FL CONSOLE (EUROPE)</span>
+          <ul class="nav-list">
+            <li class="nav-item">
+              <a href="index.html">
+                <svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                <span>Overview Dashboard</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="dist_devices.html">
+                <svg class="nav-icon" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+                <span>Assigned Devices (275)</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="dist_dealers.html">
+                <svg class="nav-icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>
+                <span>Regional Masters & Dealers</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="dist_users.html">
+                <svg class="nav-icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
+                <span>Client Users (Farm Ledger)</span>
+              </a>
+            </li>
+            <li class="nav-item active">
+              <a href="dist_db_view.html">
+                <svg class="nav-icon" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+                <span>Cloud DB View & API</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div style="font-size: 10px; color: var(--text-light); text-align: center; padding-top: 10px; border-top: 1px solid var(--sidebar-border);">
+        FarmLabo Portal v3.0 (Europe)
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-wrapper">
+      <header class="top-header">
+        <div class="header-title-wrap">
+          <h1 class="page-title">Cloud DB View & API Console</h1>
+          <span class="page-subtitle">FL Territory Telemetry Records & REST API Data Export Gateway</span>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn-action btn-outline" onclick="exportCSV()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            Export CSV (EU Format)
+          </button>
+          <button class="btn-action btn-primary" onclick="toggleApiModal()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+            API Access / Bearer Token
+          </button>
+        </div>
+      </header>
+
+      <div class="content-body db-container">
+        <!-- API Info Banner -->
+        <div class="api-card">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <span style="font-weight: 700; font-size: 13px; color: #34d399;">REST API & Bulk Export Endpoint (FL Scope)</span>
+              <div style="font-size: 11px; color: #94a3b8; margin-top: 2px;">Automated telemetry synchronization for FarmLabo internal ERP/analysis systems</div>
+            </div>
+            <span class="badge-eu">OAuth2 / API Key Enabled</span>
+          </div>
+          <div class="api-endpoint">
+            <code>GET https://api.bovilab.eu/v1/fl/telemetry?limit=5000&unit=EU_STANDARD</code>
+            <button class="btn-action btn-outline" style="padding: 2px 8px; font-size: 10px; background: #334155; color: #ffffff; border: none;" onclick="copyApiUrl()">Copy URL</button>
+          </div>
+          <div style="font-size: 11px; color: #cbd5e1; display: flex; gap: 16px;">
+            <span>Rate Limit: <strong>1,000 req / min</strong></span>
+            <span>Payload Format: <strong>JSON / ndjson / Parquet / CSV</strong></span>
+            <span>Data Boundary: <strong>FL Channel (275 Devices) Only</strong></span>
+          </div>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="db-toolbar">
+          <div class="db-toolbar-left">
+            <input type="text" class="search-input" id="dbSearch" placeholder="Filter by Serial, Farm Name, Cow ID..." onkeyup="filterDbTable()">
+            <select class="filter-select" id="regFilter" onchange="filterDbTable()">
+              <option value="">All Regional Masters</option>
+              <option value="France">France Agri Master</option>
+              <option value="DACH">DACH Agri Services</option>
+              <option value="Benelux">Benelux Master BV</option>
+              <option value="UK">UK & Nordic Agri Ltd</option>
+            </select>
+            <select class="filter-select" id="deviceFilter" onchange="filterDbTable()">
+              <option value="">All FL Devices</option>
+              <option value="0031287">0031287 (France Cornell)</option>
+              <option value="0031422">0031422 (DACH Research)</option>
+              <option value="0034777">0034777 (Benelux Dairy)</option>
+            </select>
+          </div>
+          <div class="db-toolbar-right">
+            <span style="font-size: 11.5px; color: #64748b;">Showing <strong id="recCount">10</strong> recent telemetry records</span>
+          </div>
+        </div>
+
+        <!-- Telemetry Table -->
+        <div class="db-table-wrapper">
+          <table class="db-table" id="dbTable">
+            <thead>
+              <tr>
+                <th>Record ID</th>
+                <th>Measured Timestamp</th>
+                <th>Device Serial</th>
+                <th>Regional Master</th>
+                <th>Farm / Client User</th>
+                <th>Cow ID / Tag</th>
+                <th>BHB (mmol/L)</th>
+                <th>Glucose (mmol/L)</th>
+                <th>pH Value</th>
+                <th>Temp (°C)</th>
+                <th>Cloud Sync Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="cell-mono">#REC-89241</td>
+                <td>2026-11-19 14:32:05</td>
+                <td class="cell-mono" style="color: #059669;">0031287</td>
+                <td>France Agri Master</td>
+                <td>Earl du Moulin (Normandy)</td>
+                <td class="cell-mono">FR-281940</td>
+                <td><strong>0.72</strong></td>
+                <td>3.15</td>
+                <td>6.42</td>
+                <td>38.6</td>
+                <td><span class="badge badge-blue">Synced (DuckDB)</span></td>
+              </tr>
+              <tr>
+                <td class="cell-mono">#REC-89240</td>
+                <td>2026-11-19 14:15:22</td>
+                <td class="cell-mono" style="color: #059669;">0031422</td>
+                <td>DACH Agri Services</td>
+                <td>Gut Hohenlohe GmbH</td>
+                <td class="cell-mono">DE-098231</td>
+                <td><strong>1.12</strong></td>
+                <td>2.88</td>
+                <td>6.28</td>
+                <td>38.8</td>
+                <td><span class="badge badge-blue">Synced (DuckDB)</span></td>
+              </tr>
+              <tr>
+                <td class="cell-mono">#REC-89239</td>
+                <td>2026-11-19 13:58:10</td>
+                <td class="cell-mono" style="color: #059669;">0034777</td>
+                <td>Benelux Master BV</td>
+                <td>Van Dijk Melkvee BV</td>
+                <td class="cell-mono">NL-746281</td>
+                <td><strong>0.58</strong></td>
+                <td>3.42</td>
+                <td>6.55</td>
+                <td>38.4</td>
+                <td><span class="badge badge-blue">Synced (DuckDB)</span></td>
+              </tr>
+              <tr>
+                <td class="cell-mono">#REC-89238</td>
+                <td>2026-11-19 13:42:55</td>
+                <td class="cell-mono" style="color: #059669;">0031287</td>
+                <td>France Agri Master</td>
+                <td>Earl du Moulin (Normandy)</td>
+                <td class="cell-mono">FR-281942</td>
+                <td><strong>0.84</strong></td>
+                <td>3.05</td>
+                <td>6.38</td>
+                <td>38.7</td>
+                <td><span class="badge badge-blue">Synced (DuckDB)</span></td>
+              </tr>
+              <tr>
+                <td class="cell-mono">#REC-89237</td>
+                <td>2026-11-19 13:20:19</td>
+                <td class="cell-mono" style="color: #059669;">0031980</td>
+                <td>UK & Nordic Agri Ltd</td>
+                <td>Highland Dairy Farm</td>
+                <td class="cell-mono">UK-582103</td>
+                <td><strong>1.35</strong></td>
+                <td>2.70</td>
+                <td>6.15</td>
+                <td>39.1</td>
+                <td><span class="badge badge-blue">Synced (DuckDB)</span></td>
+              </tr>
+              <tr>
+                <td class="cell-mono">#REC-89236</td>
+                <td>2026-11-19 12:45:00</td>
+                <td class="cell-mono" style="color: #059669;">0032104</td>
+                <td>France Agri Master</td>
+                <td>GAEC des Prairies</td>
+                <td class="cell-mono">FR-392019</td>
+                <td><strong>0.65</strong></td>
+                <td>3.20</td>
+                <td>6.48</td>
+                <td>38.5</td>
+                <td><span class="badge badge-blue">Synced (DuckDB)</span></td>
+              </tr>
+              <tr>
+                <td class="cell-mono">#REC-89235</td>
+                <td>2026-11-19 12:12:44</td>
+                <td class="cell-mono" style="color: #059669;">0032219</td>
+                <td>DACH Agri Services</td>
+                <td>Milchhof Bayern GbR</td>
+                <td class="cell-mono">DE-147820</td>
+                <td><strong>0.91</strong></td>
+                <td>3.10</td>
+                <td>6.33</td>
+                <td>38.6</td>
+                <td><span class="badge badge-blue">Synced (DuckDB)</span></td>
+              </tr>
+              <tr>
+                <td class="cell-mono">#REC-89234</td>
+                <td>2026-11-19 11:50:31</td>
+                <td class="cell-mono" style="color: #059669;">0032345</td>
+                <td>Benelux Master BV</td>
+                <td>Jansen Holsteins</td>
+                <td class="cell-mono">NL-892341</td>
+                <td><strong>0.77</strong></td>
+                <td>3.35</td>
+                <td>6.44</td>
+                <td>38.5</td>
+                <td><span class="badge badge-blue">Synced (DuckDB)</span></td>
+              </tr>
+              <tr>
+                <td class="cell-mono">#REC-89233</td>
+                <td>2026-11-19 11:22:15</td>
+                <td class="cell-mono" style="color: #059669;">0032456</td>
+                <td>UK & Nordic Agri Ltd</td>
+                <td>Fjord Dairy Coop</td>
+                <td class="cell-mono">DK-910283</td>
+                <td><strong>0.62</strong></td>
+                <td>3.50</td>
+                <td>6.50</td>
+                <td>38.4</td>
+                <td><span class="badge badge-blue">Synced (DuckDB)</span></td>
+              </tr>
+              <tr>
+                <td class="cell-mono">#REC-89232</td>
+                <td>2026-11-19 10:48:50</td>
+                <td class="cell-mono" style="color: #059669;">0031422</td>
+                <td>DACH Agri Services</td>
+                <td>Gut Hohenlohe GmbH</td>
+                <td class="cell-mono">DE-098235</td>
+                <td><strong>1.05</strong></td>
+                <td>2.92</td>
+                <td>6.31</td>
+                <td>38.7</td>
+                <td><span class="badge badge-blue">Synced (DuckDB)</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function filterDbTable() {
+      const query = document.getElementById("dbSearch").value.toLowerCase();
+      const reg = document.getElementById("regFilter").value;
+      const dev = document.getElementById("deviceFilter").value;
+      const rows = document.querySelectorAll("#dbTable tbody tr");
+      let visible = 0;
+      rows.forEach(r => {
+        const text = r.innerText.toLowerCase();
+        const matchQuery = !query || text.includes(query);
+        const matchReg = !reg || text.includes(reg.toLowerCase());
+        const matchDev = !dev || text.includes(dev);
+        if (matchQuery && matchReg && matchDev) {
+          r.style.display = "";
+          visible++;
+        } else {
+          r.style.display = "none";
+        }
+      });
+      document.getElementById("recCount").innerText = visible;
+    }
+
+    function exportCSV() {
+      alert("Exporting all 275 devices telemetry data in EU Standard CSV format...");
+    }
+
+    function toggleApiModal() {
+      alert("API Credentials:\n• Base Endpoint: https://api.bovilab.eu/v1/fl/\n• Client ID: fl_dist_prod_77192\n• Secret: ********************\n• Active Scope: read:devices, read:telemetry, read:users");
+    }
+
+    function copyApiUrl() {
+      navigator.clipboard.writeText("https://api.bovilab.eu/v1/fl/telemetry?limit=5000&unit=EU_STANDARD");
+      alert("API Endpoint copied to clipboard!");
+    }
+  </script>
+</body>
+</html>

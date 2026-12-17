@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BoviData Dashboard - Calf Nutri</title>
+  <!-- Common BoviData Modular Stylesheets & JS -->
+  <link rel="stylesheet" href="css/bovidata-base.css">
+  <link rel="stylesheet" href="css/bovidata-header.css">
+  <link rel="stylesheet" href="css/bovidata-components.css">
+  <script src="js/bovidata-common.js"></script>
+  <script src="data/calf_nutri_colostrum.data.js"></script>
+
+  <style>
+    :root {
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --border: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --c-red: #ef4444;
+      --c-orange: #f59e0b;
+      --c-green: #10b981;
+      --c-purple: #9333ea;
+      --c-dark: #1e293b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 16px 20px 40px;
+    }
+
+    .dashboard-container {
+      max-width: 1360px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      border-radius: 14px;
+      box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.06);
+      border: 1px solid var(--border);
+      overflow: visible;
+    }
+
+    /* Controls Panel */
+    .control-panel {
+      position: sticky;
+      top: 56px;
+      z-index: 90;
+      padding: 12px 24px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .control-row-main {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .controls-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 6px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+      font-size: 12px;
+    }
+    .ctrl-box label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .ctrl-box select {
+      border: none;
+      background: transparent;
+      font-weight: 700;
+      color: var(--text-main);
+      font-size: 12px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* Main Report Card */
+    .report-card {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Section 1: Table */
+    .table-container {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow-x: auto;
+      max-height: calc(100vh - 270px);
+      overflow-y: auto;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+
+    .score-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      text-align: left;
+    }
+
+    .score-table th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #f8fafc;
+      padding: 10px 12px;
+      font-weight: 700;
+      color: #334155;
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+    }
+    .score-table th.col-divider-left {
+      border-left: 2px solid #cbd5e1;
+    }
+    .score-table td.col-divider-left {
+      border-left: 2px solid #cbd5e1;
+    }
+
+    .score-table td {
+      padding: 9px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      color: #334155;
+    }
+    .score-table tbody tr {
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+    .score-table tr:hover {
+      background: #f0f9ff;
+    }
+
+    /* Score Badges */
+    .score-pill {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      min-width: 78px;
+    }
+    .score-pill.Optimal {
+      background: #f3e8ff;
+      color: #7e22ce;
+      border: 1px solid #d8b4fe;
+    }
+    .score-pill.Good {
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #86efac;
+    }
+    .score-pill.Moderate {
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fde68a;
+    }
+    .score-pill.Insufficient {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+    }
+
+    /* Pagination Bar */
+    .pagination-bar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 16px;
+      padding: 10px 16px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .pagination-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .page-nav-btn {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      width: 26px;
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text-main);
+      font-weight: 700;
+    }
+    .page-nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Section 2: Donut Charts Row */
+    .donut-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .donut-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+    .donut-card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 12px;
+    }
+    .donut-content {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 30px;
+      width: 100%;
+    }
+    .donut-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      color: #334155;
+    }
+    .legend-color-box {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+    }
+
+    /* Tooltip */
+    #chartTooltip {
+      position: absolute;
+      display: none;
+      background: rgba(15, 23, 42, 0.95);
+      color: #ffffff;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      pointer-events: none;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      min-width: 140px;
+    }
+
+    @media print {
+      body { padding: 0; background: #fff; }
+      .app-header, .control-panel, .pagination-bar { display: none !important; }
+      .dashboard-container { border: none; box-shadow: none; }
+      .report-card { padding: 0; }
+    }
+
+    /* Slide-in Detail Modal */
+    #detailModal {
+      position: fixed;
+      top: 0;
+      right: -360px;
+      width: 340px;
+      height: 100vh;
+      background: #ffffff;
+      border-left: 1px solid var(--border);
+      box-shadow: -4px 0 20px rgba(0,0,0,0.08);
+      z-index: 1000;
+      transition: right 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      padding: 16px;
+      box-sizing: border-box;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+    #detailModal.open {
+      right: 0;
+    }
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      font-size: 20px;
+      cursor: pointer;
+      color: #64748b;
+      line-height: 1;
+    }
+    .modal-close:hover {
+      color: #0f172a;
+    }
+  
+    /* ========================================================
+       FarmLabo Real PDF Export Modal Styles (Calf Nutri Colostrum)
+       ======================================================== */
+    #pdfExportOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #525659;
+      z-index: 9999;
+      overflow-y: auto;
+    }
+    #pdfExportOverlay.open { display: block; }
+    .pdf-top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #f1f5f9;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 10px 24px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+      display: flex;
+      gap: 16px;
+      align-items: stretch;
+      justify-content: space-between;
+    }
+    .pdf-tab-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: 150px;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .pdf-tab-btn {
+      padding: 6px 12px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 4px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+    .pdf-tab-btn:hover { background: #f8fafc; }
+    .pdf-tab-btn.active {
+      background: #15803d;
+      color: #ffffff;
+      border-color: #15803d;
+    }
+    .pdf-chart-dropdown {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+      padding: 8px 10px;
+      width: 220px;
+      z-index: 110;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 11.5px;
+      color: #334155;
+    }
+    .pdf-chart-dropdown label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .pdf-editor-panel {
+      flex: 1;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .pdf-editor-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 4px 8px;
+    }
+    .pdf-tb-group { display: flex; align-items: center; gap: 2px; }
+    .pdf-tb-btn {
+      padding: 2px 6px;
+      font-size: 11px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 3px;
+      cursor: pointer;
+      color: #475569;
+    }
+    .pdf-tb-btn:hover { background: #e2e8f0; border-color: #cbd5e1; }
+    .pdf-tb-select {
+      font-size: 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 3px;
+      padding: 1px 4px;
+      background: #ffffff;
+    }
+    .pdf-tb-divider { width: 1px; height: 16px; background: #cbd5e1; margin: 0 4px; }
+    .pdf-textarea {
+      flex: 1;
+      height: 58px;
+      padding: 6px 10px;
+      border: none;
+      font-size: 12.5px;
+      font-family: inherit;
+      resize: none;
+      outline: none;
+      background: #ffffff;
+      color: #1e293b;
+    }
+    .pdf-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: 150px;
+      flex-shrink: 0;
+    }
+    .btn-pdf-download {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background: #15803d;
+      color: #ffffff;
+      border: 1px solid #166534;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .btn-pdf-download:hover { background: #16a34a; }
+    .btn-pdf-help, .btn-pdf-close {
+      padding: 5px 12px;
+      background: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+    .btn-pdf-help:hover, .btn-pdf-close:hover { background: #f1f5f9; border-color: #94a3b8; }
+
+    /* PDF Sheet Styles */
+    .pdf-pages-wrapper {
+      padding: 24px 0 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      align-items: center;
+    }
+    .pdf-sheet {
+      width: 820px;
+      min-height: 1120px;
+      background: #ffffff;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+      border-radius: 2px;
+      padding: 32px 40px;
+      box-sizing: border-box;
+      position: relative;
+    }
+    .pdf-header-grid {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+    .pdf-header-center { text-align: center; flex: 1; }
+    .pdf-bovilab-logo { text-align: right; line-height: 1.1; }
+    .pdf-subinfo-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-top: 1px solid #e2e8f0;
+      border-bottom: 1px solid #e2e8f0;
+      margin-bottom: 12px;
+      font-size: 11px;
+      color: #475569;
+    }
+    .pdf-comment-box {
+      background: #f8fafc;
+      border-left: 4px solid #15803d;
+      padding: 8px 12px;
+      font-size: 12px;
+      color: #1e293b;
+      margin-bottom: 12px;
+      border-radius: 0 4px 4px 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.4;
+    }
+    .pdf-preview-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9.5px;
+      white-space: nowrap;
+    }
+    .pdf-preview-table th {
+      background: #94a3b8;
+      color: #ffffff;
+      font-weight: 700;
+      padding: 5px 6px;
+      text-align: left;
+      border: 1px solid #cbd5e1;
+      font-size: 9px;
+    }
+    .pdf-preview-table th.num-col, .pdf-preview-table td.num-col { text-align: right; }
+    .pdf-preview-table td {
+      padding: 4px 6px;
+      border: 1px solid #e2e8f0;
+      color: #1e293b;
+    }
+    .pdf-preview-table tr:nth-child(even) td { background: #f8fafc; }
+
+    @media print {
+      body * { visibility: hidden !important; }
+      #pdfExportOverlay, #pdfExportOverlay * { visibility: visible !important; }
+      #pdfExportOverlay {
+        position: absolute !important; left: 0 !important; top: 0 !important; width: 100% !important; background: #ffffff !important; overflow: visible !important;
+      }
+      .pdf-top-bar { display: none !important; }
+      .pdf-pages-wrapper { padding: 0 !important; gap: 0 !important; }
+      .pdf-sheet {
+        box-shadow: none !important; margin: 0 !important; padding: 20px 25px !important; width: 100% !important; min-height: auto !important; page-break-after: always !important;
+      }
+      @page { size: A4 portrait; margin: 8mm; }
+    }
+
+</style>
+</head>
+<body>
+
+  <div class="dashboard-container">
+    <!-- Header -->
+        <!-- Header Container (populated by BoviData.initHeader) -->
+    <div id="appHeaderContainer"></div>
+
+    <!-- Controls Panel (統一メニュー) -->
+    <div class="control-panel">
+      <div class="control-row-main">
+        <div class="controls-left">
+          <!-- Farm Select Pill -->
+          <div class="ctrl-box">
+            <label for="farmSelect"><span>Farm:</span></label>
+            <select id="farmSelect" onchange="onFarmChange()"></select>
+          </div>
+
+          <div class="ctrl-box" id="periodPresetBox">
+            <select id="periodPresetSelect" onchange="onPeriodPresetChange(this.value)">
+              <option value="all" selected>Full</option>
+              <option value="1M">Month</option>
+              <option value="3M">Quarter</option>
+              <option value="1Y">Year</option>
+              <option value="custom" style="display:none">Custom</option>
+            </select>
+          </div>
+
+          <!-- Period Select Pill -->
+          <div class="ctrl-box" id="periodDropdownBox">
+            <label for="rangeStartSelect"><span>Period:</span></label>
+            <select id="rangeStartSelect" onchange="onPeriodChange()"></select>
+            <span style="color: #94a3b8; font-size: 12px;">to</span>
+            <select id="rangeEndSelect" onchange="onPeriodChange()"></select>
+          </div>
+          <div class="ctrl-box" style="font-weight: 700; color: #0284c7;" title="Extracted total tests">
+            <span id="totalTestsCount">0 tests</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Report Card -->
+    <div class="report-card">
+      
+      <!-- Section 1: Score Donut Charts (Colostrum & Metabolic) -->
+      <div class="donut-row">
+        <!-- Colostrum Donut Card -->
+        <div class="donut-card">
+          <div class="donut-card-title">Colostrum score</div>
+          <div class="donut-content">
+            <div class="donut-legend">
+              <div class="legend-row">
+                <span class="legend-color-box" style="background: #9333ea;"></span>
+                <span>Optimal</span>
+              </div>
+              <div class="legend-row">
+                <span class="legend-color-box" style="background: #22c55e;"></span>
+                <span>Good</span>
+              </div>
+              <div class="legend-row">
+                <span class="legend-color-box" style="background: #f59e0b;"></span>
+                <span>Moderate</span>
+              </div>
+              <div class="legend-row">
+                <span class="legend-color-box" style="background: #ef4444;"></span>
+                <span>Insufficient</span>
+              </div>
+            </div>
+            <div id="colostrumDonutContainer"></div>
+          </div>
+        </div>
+
+        <!-- Metabolic Donut Card -->
+        <div class="donut-card">
+          <div class="donut-card-title">Metabolic score</div>
+          <div class="donut-content">
+            <div class="donut-legend">
+              <div class="legend-row">
+                <span class="legend-color-box" style="background: #9333ea;"></span>
+                <span>Optimal</span>
+              </div>
+              <div class="legend-row">
+                <span class="legend-color-box" style="background: #22c55e;"></span>
+                <span>Good</span>
+              </div>
+              <div class="legend-row">
+                <span class="legend-color-box" style="background: #f59e0b;"></span>
+                <span>Moderate</span>
+              </div>
+              <div class="legend-row">
+                <span class="legend-color-box" style="background: #ef4444;"></span>
+                <span>Insufficient</span>
+              </div>
+            </div>
+            <div id="metabolicDonutContainer"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 2: Individual Scores Table -->
+      <div class="table-toolbar" style="display: flex; justify-content: flex-end; align-items: center; margin-bottom: 8px;">
+        <div class="pagination-bar" style="border: none; background: transparent; padding: 0;">
+          <div>
+            Items per page:
+            <select id="pageSizeSelectTop" onchange="onPageSizeChange(this.value)" style="border: 1px solid var(--border); border-radius: 4px; padding: 2px 4px; font-weight: 600; color: #334155; margin-left: 4px;">
+              <option value="10" selected>10</option>
+              <option value="25">25</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+              <option value="all">ALL</option>
+            </select>
+          </div>
+          <div id="paginationInfoTop">1-10 of 73</div>
+          <div class="pagination-controls">
+            <button class="page-nav-btn" id="btnFirstPageTop" onclick="goToPage(1)" title="First Page">&laquo;</button>
+            <button class="page-nav-btn" id="btnPrevPageTop" onclick="changePage(-1)" title="Previous Page">&lsaquo;</button>
+            <button class="page-nav-btn" id="btnNextPageTop" onclick="changePage(1)" title="Next Page">&rsaquo;</button>
+            <button class="page-nav-btn" id="btnLastPageTop" onclick="goToPage(totalPages)" title="Last Page">&raquo;</button>
+          </div>
+        </div>
+      </div>
+      <div class="table-container">
+        <table class="score-table">
+          <thead>
+            <tr>
+              <th style="width: 125px;">Date / Time</th>
+              <th style="width: 68px;">Farm</th>
+              <th style="width: 75px;">Cow ID</th>
+              <th style="width: 82px; text-align: center;">Weeks of Age</th>
+              <th style="width: 110px;">Colostrum score</th>
+              <th style="width: 60px; text-align: right;">GGT</th>
+              <th style="width: 60px; text-align: right;">TP</th>
+              <th style="width: 150px;">Remarks</th>
+              <th style="width: 110px;" class="col-divider-left">Metabolic score</th>
+              <th style="width: 72px; text-align: right;">Albumine</th>
+              <th style="width: 82px; text-align: right;">Cholesterol</th>
+              <th>Remarks</th>
+            </tr>
+          </thead>
+          <tbody id="scoreTableBody">
+            <!-- Rendered dynamically -->
+          </tbody>
+        </table>
+        
+        <!-- Pagination Bar -->
+        <div class="pagination-bar">
+          <div>
+            Items per page:
+            <select id="pageSizeSelect" onchange="onPageSizeChange(this.value)" style="border: 1px solid var(--border); border-radius: 4px; padding: 2px 4px; font-weight: 600; color: #334155; margin-left: 4px;">
+              <option value="10" selected>10</option>
+              <option value="25">25</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+              <option value="all">ALL</option>
+            </select>
+          </div>
+          <div id="paginationInfo">1-10 of 73</div>
+          <div class="pagination-controls">
+            <button class="page-nav-btn" id="btnFirstPage" onclick="goToPage(1)" title="First Page">&laquo;</button>
+            <button class="page-nav-btn" id="btnPrevPage" onclick="changePage(-1)" title="Previous Page">&lsaquo;</button>
+            <button class="page-nav-btn" id="btnNextPage" onclick="changePage(1)" title="Next Page">&rsaquo;</button>
+            <button class="page-nav-btn" id="btnLastPage" onclick="goToPage(totalPages)" title="Last Page">&raquo;</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Tooltip -->
+  <div id="chartTooltip"></div>
+
+  <script>
+    // Anonymized Top50 EU Farms Measurements
+    // Dataset 'rawCalfData' loaded externally from data/calf_nutri_colostrum.data.js
+
+    // Palette
+    const colors = {
+      Optimal: "#9333ea",
+      Good: "#22c55e",
+      Moderate: "#f59e0b",
+      Insufficient: "#ef4444"
+    };
+
+    let selectedFarm = "Farm_01";
+    let rangeStartDate = "";
+    let rangeEndDate = "";
+    let currentPage = 1;
+    let pageSize = 10;
+    let totalPages = 1;
+    let filteredRecords = [];
+
+    function init() {
+      if (window.BoviData && window.BoviData.initHeader) {
+        window.BoviData.initHeader("appHeaderContainer", { currentSlide: "Calf Nutri", currentView: "colostrum" });
+      }
+      if (Array.isArray(rawCalfData)) {
+        rawCalfData.forEach(evaluateCalfRecordJs);
+      }
+      const params = new URLSearchParams(window.location.search);
+      const qRawId = params.get("raw_id");
+      const qFarm = params.get("farm");
+      const qCow = params.get("cow");
+      let targetRec = null;
+      if (qRawId) {
+        targetRec = rawCalfData.find(d => d.raw_id != null && String(d.raw_id) === String(qRawId));
+        if (targetRec && targetRec.farm_id) selectedFarm = targetRec.farm_id;
+      } else if (qCow) {
+        targetRec = rawCalfData.find(d => d.cow_id === qCow);
+        if (targetRec && targetRec.farm_id) selectedFarm = targetRec.farm_id;
+      } else if (qFarm) {
+        selectedFarm = qFarm;
+      }
+
+      populateFarms();
+      if (window.BoviData) {
+        BoviData.enhanceSelectWithSearch("farmSelect", { placeholder: "Search Farm..." });
+        BoviData.attachPeriodSteppers("periodPresetBox", stepColostrumPeriod);
+      }
+      setupPeriodForFarm();
+      applyFilters();
+
+      if (targetRec && typeof openColostrumDetail === "function") {
+        openColostrumDetail(String(targetRec.raw_id != null ? targetRec.raw_id : targetRec.cow_id));
+      }
+    }
+
+    // Function 'navigateToResults' is now provided by js/bovidata-common.js
+    // Function 'onSlideChange' is now provided by js/bovidata-common.js
+    /* 1. Farm Select with Counts (All Farms: 組織名なし・測定数のみ) */
+    function populateFarms() {
+      const farmSelect = document.getElementById("farmSelect");
+      const colostrumEligible = rawCalfData.filter(d => d.age === 1 || d.age === 2);
+      const farmStats = {};
+      const allDates = new Set();
+      colostrumEligible.forEach(d => {
+        const f = d.farm_id || "(No Farm)";
+        const dt = String(d.date || "").split(" ")[0];
+        if (dt) allDates.add(dt);
+        if (!farmStats[f]) farmStats[f] = { count: 0, dateCount: 0, dates: new Set() };
+        farmStats[f].count += 1;
+        if (dt) farmStats[f].dates.add(dt);
+      });
+      Object.keys(farmStats).forEach(f => {
+        farmStats[f].dateCount = farmStats[f].dates.size;
+      });
+
+      const initP = new URLSearchParams(window.location.search);
+      if (initP.get("farm")) {
+        selectedFarm = initP.get("farm");
+      } else if (window.BoviData && typeof BoviData.getCurrentSelectedFarm === "function") {
+        selectedFarm = BoviData.getCurrentSelectedFarm();
+      }
+      if (!selectedFarm || selectedFarm === "all" || selectedFarm === "ALL") selectedFarm = "Farm_01";
+
+      if (window.BoviData && typeof BoviData.populateFarmSelect === "function") {
+        BoviData.populateFarmSelect(farmSelect, farmStats, selectedFarm);
+      }
+      farmSelect.value = selectedFarm;
+    }
+
+    /* 2. Period Selectors with Counts per date */
+    let colostrumFarmDates = [];
+    let colostrumDateMap = {};
+
+    // Function 'getFilteredDatesForPreset' is now provided by js/bovidata-common.js
+    function populateColostrumPeriodSelectors(dates, dateMap) {
+      const startSelect = document.getElementById("rangeStartSelect");
+      const endSelect = document.getElementById("rangeEndSelect");
+      if (!startSelect || !endSelect) return;
+      startSelect.innerHTML = "";
+      endSelect.innerHTML = "";
+
+      dates.forEach(dt => {
+        const cnt = dateMap[dt] || 0;
+        const label = `${dt} (${cnt})`;
+
+        const optS = document.createElement("option");
+        optS.value = dt;
+        optS.textContent = label;
+        startSelect.appendChild(optS);
+
+        const optE = document.createElement("option");
+        optE.value = dt;
+        optE.textContent = label;
+        endSelect.appendChild(optE);
+      });
+
+      startSelect.value = rangeStartDate;
+      endSelect.value = rangeEndDate;
+    }
+
+    function setupPeriodForFarm() {
+      const colostrumEligible = rawCalfData.filter(d => d.age === 1 || d.age === 2);
+      const farmRecords = (selectedFarm === "ALL")
+        ? colostrumEligible
+        : colostrumEligible.filter(d => (d.farm_id || "(No Farm)") === selectedFarm);
+
+      colostrumDateMap = {};
+      farmRecords.forEach(d => {
+        colostrumDateMap[d.date] = (colostrumDateMap[d.date] || 0) + 1;
+      });
+
+      colostrumFarmDates = Object.keys(colostrumDateMap).sort();
+
+      const pSel = document.getElementById("periodPresetSelect");
+      const currentPreset = (pSel && pSel.value) ? pSel.value : "all";
+      const win = window.BoviData.computeCalendarWindow(currentPreset, colostrumFarmDates);
+      rangeStartDate = win.start;
+      rangeEndDate = win.end;
+
+      window.BoviData.syncPeriodSelectWindow("rangeStartSelect", "rangeEndSelect", colostrumFarmDates, colostrumDateMap, rangeStartDate, rangeEndDate);
+    }
+
+    function onFarmChange() {
+      selectedFarm = document.getElementById("farmSelect").value;
+      if (window.BoviData && typeof BoviData.saveCurrentSelectedFarm === "function") BoviData.saveCurrentSelectedFarm(selectedFarm);
+      setupPeriodForFarm();
+      currentPage = 1;
+      applyFilters();
+    }
+
+    function onPeriodChange() {
+      rangeStartDate = document.getElementById("rangeStartSelect").value;
+      rangeEndDate = document.getElementById("rangeEndSelect").value;
+
+      if (rangeStartDate > rangeEndDate) {
+        rangeEndDate = rangeStartDate;
+        document.getElementById("rangeEndSelect").value = rangeEndDate;
+      }
+
+      currentPage = 1;
+      syncPeriodPresetSelect();
+      applyFilters();
+    }
+
+    function onPeriodPresetChange(preset) {
+      if (!colostrumFarmDates || colostrumFarmDates.length === 0) return;
+
+      const pSel = document.getElementById("periodPresetSelect");
+      if (pSel) pSel.value = preset;
+
+      const win = window.BoviData.computeCalendarWindow(preset, colostrumFarmDates);
+      rangeStartDate = win.start;
+      rangeEndDate = win.end;
+
+      window.BoviData.syncPeriodSelectWindow("rangeStartSelect", "rangeEndSelect", colostrumFarmDates, colostrumDateMap, rangeStartDate, rangeEndDate);
+      currentPage = 1;
+      applyFilters();
+    }
+
+    function stepColostrumPeriod(direction) {
+      if (!colostrumFarmDates || colostrumFarmDates.length === 0) return;
+      const pSel = document.getElementById("periodPresetSelect");
+      const preset = pSel ? pSel.value : "all";
+      const next = window.BoviData.stepCalendarPeriod(preset, rangeStartDate, rangeEndDate, direction, colostrumFarmDates);
+      if (!next) return;
+      rangeStartDate = next.start;
+      rangeEndDate = next.end;
+      window.BoviData.syncPeriodSelectWindow("rangeStartSelect", "rangeEndSelect", colostrumFarmDates, colostrumDateMap, rangeStartDate, rangeEndDate);
+      currentPage = 1;
+      applyFilters();
+    }
+
+    function syncPeriodPresetSelect() {
+      const pSel = document.getElementById("periodPresetSelect");
+      if (!pSel || !colostrumFarmDates || colostrumFarmDates.length === 0) return;
+      if (rangeStartDate === colostrumFarmDates[0] && rangeEndDate === colostrumFarmDates[colostrumFarmDates.length - 1]) {
+        pSel.value = "all";
+      } else {
+        pSel.value = "custom";
+      }
+    }
+
+    function onPageSizeChange(val) {
+      const v = (val !== undefined && val !== null) ? val : document.getElementById("pageSizeSelect").value;
+      const normVal = (v === "ALL" || v === "all") ? "all" : String(v);
+      pageSize = (normVal === "all") ? 999999 : (parseInt(normVal, 10) || 10);
+      currentPage = 1;
+      const sBottom = document.getElementById("pageSizeSelect");
+      const sTop = document.getElementById("pageSizeSelectTop");
+      if (sBottom && sBottom.value !== normVal) sBottom.value = normVal;
+      if (sTop && sTop.value !== normVal) sTop.value = normVal;
+      renderTable();
+    }
+
+    function evaluateCalfRecordJs(r) {
+      if (window.BoviData && typeof BoviData.evaluateCalfScores === "function") {
+        Object.assign(r, BoviData.evaluateCalfScores(r.age, r));
+      }
+    }
+
+    function applyFilters() {
+      filteredRecords = rawCalfData.filter(d => {
+        const ageMatch = (d.age === 1 || d.age === 2);
+        const farmMatch = (selectedFarm === "ALL" || (d.farm_id || "(No Farm)") === selectedFarm);
+        const dateMatch = (!rangeStartDate || !rangeEndDate || (d.date >= rangeStartDate && d.date <= rangeEndDate));
+        return ageMatch && farmMatch && dateMatch;
+      });
+
+      renderTable();
+      renderDonuts();
+      const cntEl = document.getElementById("totalTestsCount");
+      if (cntEl) cntEl.textContent = `${filteredRecords.length} tests`;
+    }
+
+    /* 1. Table Rendering & Pagination */
+    function renderTable() {
+      totalPages = Math.max(1, Math.ceil(filteredRecords.length / pageSize));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const startIdx = (currentPage - 1) * pageSize;
+      const endIdx = Math.min(startIdx + pageSize, filteredRecords.length);
+      const pageRecords = filteredRecords.slice(startIdx, endIdx);
+
+      const tbody = document.getElementById("scoreTableBody");
+      tbody.innerHTML = "";
+
+      if (pageRecords.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="12" style="text-align: center; padding: 24px; color: var(--text-muted);">No measurement records found for the selected farm and period.</td></tr>`;
+      } else {
+        pageRecords.forEach(r => {
+          const tr = document.createElement("tr");
+          tr.title = "Click row to open Measurement Detail";
+          tr.onclick = () => openColostrumDetail(String(r.raw_id != null ? r.raw_id : r.cow_id));
+
+          const ggtStyle = r.colRedGGT ? "text-align: right; font-weight: 800; color: #dc2626;" : "text-align: right; font-weight: 600;";
+          const tpStyle = r.colRedTP ? "text-align: right; font-weight: 800; color: #dc2626;" : "text-align: right; font-weight: 600;";
+          const albStyle = r.metRedALB ? "text-align: right; font-weight: 800; color: #dc2626;" : "text-align: right; font-weight: 600;";
+          const tcStyle = r.metRedTC ? "text-align: right; font-weight: 800; color: #dc2626;" : "text-align: right; font-weight: 600;";
+
+          tr.innerHTML = `
+            <td>${r.measurement_time || r.date || '-'}</td>
+            <td><strong>${r.farm_id || '-'}</strong></td>
+            <td style="font-weight: 700; color: #0284c7;">${r.cow_id}</td>
+            <td style="text-align: center; color: #64748b; font-weight: 600;">${(r.age !== null && r.age !== undefined) ? r.age : '-'}</td>
+            <td><span class="score-pill ${r.col_score}">${r.col_score}</span></td>
+            <td style="${ggtStyle}">${(r.GGT !== null && r.GGT !== undefined) ? Math.round(r.GGT) : '-'}</td>
+            <td style="${tpStyle}">${(r.TP !== null && r.TP !== undefined) ? Number(r.TP).toFixed(1) : '-'}</td>
+            <td style="color: ${r.col_remarks ? '#b45309' : '#94a3b8'}; font-weight: 600;">${r.col_remarks || ''}</td>
+            <td class="col-divider-left"><span class="score-pill ${r.met_score || ''}">${r.met_score || '-'}</span></td>
+            <td style="${albStyle}">${(r.ALB !== null && r.ALB !== undefined) ? Number(r.ALB).toFixed(1) : '-'}</td>
+            <td style="${tcStyle}">${(r.TC !== null && r.TC !== undefined) ? Number(r.TC).toFixed(2) : '-'}</td>
+            <td style="color: ${r.met_remarks ? '#b45309' : '#94a3b8'}; font-weight: 600;">${r.met_remarks || ''}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      // Pagination Controls (上下同期)
+      const infoTxt = filteredRecords.length > 0 ? `${startIdx + 1}-${endIdx} of ${filteredRecords.length}` : "0 of 0";
+      const pInfo = document.getElementById("paginationInfo");
+      const pInfoTop = document.getElementById("paginationInfoTop");
+      if (pInfo) pInfo.textContent = infoTxt;
+      if (pInfoTop) pInfoTop.textContent = infoTxt;
+
+      const isFirst = (currentPage === 1 || pageSize >= 999999);
+      const isLast = (currentPage >= totalPages || pageSize >= 999999 || filteredRecords.length === 0);
+
+      ["btnFirstPage", "btnFirstPageTop"].forEach(id => { const b = document.getElementById(id); if (b) b.disabled = isFirst; });
+      ["btnPrevPage", "btnPrevPageTop"].forEach(id => { const b = document.getElementById(id); if (b) b.disabled = isFirst; });
+      ["btnNextPage", "btnNextPageTop"].forEach(id => { const b = document.getElementById(id); if (b) b.disabled = isLast; });
+      ["btnLastPage", "btnLastPageTop"].forEach(id => { const b = document.getElementById(id); if (b) b.disabled = isLast; });
+    }
+
+    function changePage(delta) {
+      goToPage(currentPage + delta);
+    }
+
+    function goToPage(p) {
+      if (p < 1) p = 1;
+      if (p > totalPages) p = totalPages;
+      currentPage = p;
+      renderTable();
+    }
+
+    /* 2. Donut Charts (SVG) */
+    function renderDonuts() {
+      const colCounts = { Optimal: 0, Good: 0, Moderate: 0, Insufficient: 0 };
+      const metCounts = { Optimal: 0, Good: 0, Moderate: 0, Insufficient: 0 };
+
+      filteredRecords.forEach(r => {
+        if (colCounts[r.col_score] !== undefined) colCounts[r.col_score]++;
+        if (metCounts[r.met_score] !== undefined) metCounts[r.met_score]++;
+      });
+
+      renderSingleDonut("colostrumDonutContainer", colCounts, filteredRecords.length);
+      renderSingleDonut("metabolicDonutContainer", metCounts, filteredRecords.length);
+    }
+
+    function renderSingleDonut(containerId, counts, total) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = "";
+
+      const size = 150;
+      const strokeW = 28;
+      const radius = (size - strokeW) / 2;
+      const cx = size / 2;
+      const cy = size / 2;
+      const circumference = 2 * Math.PI * radius;
+
+      let svgHtml = `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">`;
+      svgHtml += `<circle cx="${cx}" cy="${cy}" r="${radius}" fill="none" stroke="#f1f5f9" stroke-width="${strokeW}" />`;
+
+      if (total === 0) {
+        svgHtml += `</svg>`;
+        container.innerHTML = svgHtml;
+        return;
+      }
+
+      const order = ["Optimal", "Good", "Moderate", "Insufficient"];
+      let accumulatedPercent = 0;
+
+      order.forEach(scoreKey => {
+        const count = counts[scoreKey];
+        if (count === 0) return;
+
+        const fraction = count / total;
+        const strokeDasharray = `${fraction * circumference} ${circumference}`;
+        const strokeDashoffset = -accumulatedPercent * circumference;
+        const color = colors[scoreKey];
+
+        svgHtml += `
+          <circle cx="${cx}" cy="${cy}" r="${radius}" fill="none" 
+                  stroke="${color}" stroke-width="${strokeW}"
+                  stroke-dasharray="${strokeDasharray}" stroke-dashoffset="${strokeDashoffset}"
+                  transform="rotate(-90 ${cx} ${cy})" style="cursor: pointer;">
+            <title>${scoreKey}: ${count} (${Math.round(fraction * 100)}%)</title>
+          </circle>
+        `;
+        accumulatedPercent += fraction;
+      });
+
+      svgHtml += `</svg>`;
+      container.innerHTML = svgHtml;
+    }
+
+    function positionTooltip(e, tt) {
+      tt.style.left = (e.pageX + 12) + "px";
+      tt.style.top = (e.pageY - 35) + "px";
+    }
+
+    function setupColostrumRecordSync() {
+      if (!window.BoviData || typeof BoviData.registerRecordSync !== "function") return;
+      BoviData.registerRecordSync({
+        applyOverride: function (ov) {
+          var changed = false;
+          rawCalfData.forEach(function (d) {
+            if (d.raw_id != null && String(d.raw_id) === String(ov.raw_id)) {
+              var newAge = (ov.woa !== undefined && ov.woa !== null) ? Number(ov.woa) : (ov.dim !== undefined ? ov.dim : undefined);
+              if (newAge !== undefined && d.age !== newAge) {
+                d.age = newAge;
+                evaluateCalfRecordJs(d);
+                changed = true;
+              }
+            }
+          });
+          return changed;
+        },
+        onSynced: function () {
+          populateFarms();
+          setupPeriodForFarm();
+          applyFilters();
+        }
+      });
+    }
+    window.onload = function () { init(); setupColostrumRecordSync(); };
+  
+    // ==========================================
+    // Period Preset Selector (Past month, Past quarter, Past year, Full range)
+    // ==========================================
+    // Function 'parseDateStr' is now provided by js/bovidata-common.js
+    </script>
+
+  <!-- Slide-in Detail Modal (Calf Nutri - Colostrum) -->
+  <div id="detailModal">
+    <span class="modal-close" onclick="closeColostrumDetail()">&times;</span>
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; padding-right: 28px;">
+      <h3 style="font-size: 15px; font-weight: 800; color: #0f172a; margin: 0;">Measurement Detail</h3>
+      <span style="font-size: 11px; font-weight: 700; color: #0284c7; background: #e0f2fe; padding: 2px 7px; border-radius: 4px;">Calf Nutri</span>
+    </div>
+
+    <!-- Metadata Card -->
+    <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; margin-bottom: 10px; font-size: 11.5px;">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; align-items: center;">
+        <div><span style="color: #64748b; font-weight: 600;">Slide:</span> <span style="font-weight: 700; color: #0f172a;">Calf Nutri</span></div>
+        <div><span style="color: #64748b; font-weight: 600;">UserID:</span> <span style="font-weight: 700; color: #0f172a;">m.vankleef</span></div>
+        <div><span style="color: #64748b; font-weight: 600;">FarmID:</span> <span style="font-weight: 700; color: #0f172a;" id="detailFarmId">-</span></div>
+        <div><span style="color: #64748b; font-weight: 600;">CalfID:</span> <span style="font-weight: 800; color: #0284c7; font-size: 13px;" id="detailCowId">-</span></div>
+        <div style="grid-column: span 2;"><span style="color: #64748b; font-weight: 600;">Date:</span> <span style="font-weight: 600; color: #334155;" id="detailDate">-</span></div>
+      </div>
+    </div>
+
+    <!-- Editable Card: Weeks of Age -->
+    <div style="background: #ffffff; border: 1.5px solid #bae6fd; border-radius: 6px; padding: 8px 10px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(2,132,199,0.06);">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+        <span style="font-size: 11px; font-weight: 800; color: #0369a1; text-transform: uppercase; letter-spacing: 0.5px;">Editable Attributes</span>
+        <span id="detailSaveStatus" style="font-size: 11px; font-weight: 700; color: #16a34a; display: none;">✓ Saved</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div style="display: flex; align-items: baseline; gap: 4px;">
+          <label for="detailInpWoa" style="font-size: 12px; font-weight: 700; color: #334155;">Weeks of Age:</label>
+          <span style="font-size: 10.5px; color: #0284c7; font-weight: 600;">(1-2w)</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 3px;">
+          <input type="number" id="detailInpWoa" min="1" max="15" step="1" style="width: 55px; padding: 2px 6px; border: 1.5px solid #cbd5e1; border-radius: 4px; font-size: 12.5px; font-weight: 700; text-align: center;" />
+          <span style="font-size: 11px; color: #64748b; font-weight: 600;">w</span>
+          <button type="button" onclick="saveColostrumDetail()" style="padding: 3px 8px; background: #0284c7; color: #ffffff; border: none; border-radius: 4px; font-size: 11px; font-weight: 700; cursor: pointer;">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Measured Parameters List -->
+    <div style="font-size: 11px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">Measured Parameters</div>
+    <div style="display: flex; flex-direction: column; gap: 6px;" id="detailParamsList"></div>
+  </div>
+
+  <script>
+    let currentDetailRecord = null;
+
+    function saveColostrumDetail() {
+      if (!currentDetailRecord) return;
+      const valStr = document.getElementById("detailInpWoa").value.trim();
+      const newAge = valStr === "" ? null : parseInt(valStr, 10);
+      if (valStr !== "" && (isNaN(newAge) || newAge < 1 || newAge > 15)) {
+        alert("Please enter Weeks of Age between 1 and 15 (1-2 for Colostrum evaluation).");
+        return;
+      }
+      rawCalfData.forEach(d => {
+        if ((currentDetailRecord.raw_id != null && String(d.raw_id) === String(currentDetailRecord.raw_id)) ||
+            (d.cow_id === currentDetailRecord.cow_id && d.date === currentDetailRecord.date)) {
+          d.age = newAge;
+          evaluateCalfRecordJs(d);
+        }
+      });
+      currentDetailRecord.age = newAge;
+      evaluateCalfRecordJs(currentDetailRecord);
+      if (window.BoviData && typeof BoviData.publishRecordUpdate === "function" && currentDetailRecord.raw_id != null) {
+        BoviData.publishRecordUpdate({ raw_id: currentDetailRecord.raw_id, woa: newAge });
+      }
+      populateFarms();
+      setupPeriodForFarm();
+      applyFilters();
+      const st = document.getElementById("detailSaveStatus");
+      if (st) { st.style.display = "inline"; setTimeout(() => { st.style.display = "none"; }, 1500); }
+    }
+
+    function openColostrumDetail(idOrCow) {
+      const r = rawCalfData.find(item => String(item.raw_id) === String(idOrCow)) ||
+                rawCalfData.find(item => String(item.cow_id) === String(idOrCow));
+      if (!r) return;
+      currentDetailRecord = r;
+
+      document.getElementById("detailCowId").textContent = r.cow_id;
+      document.getElementById("detailFarmId").textContent = r.farm_id || selectedFarm || "-";
+      document.getElementById("detailDate").textContent = r.measurement_time || r.date || "-";
+      document.getElementById("detailInpWoa").value = (r.age != null) ? r.age : "";
+
+      const pList = document.getElementById("detailParamsList");
+      pList.innerHTML = "";
+
+      const items = [
+        { name: "GGT", val: r.GGT, unit: "U/L", dec: 0, isRed: !!r.colRedGGT },
+        { name: "Total Protein (TP)", val: r.TP, unit: "g/L", dec: 1, isRed: !!r.colRedTP },
+        { name: "Albumine", val: r.ALB, unit: "g/L", dec: 1, isRed: !!r.metRedALB },
+        { name: "Total Cholesterol", val: r.TC, unit: "mmol/L", dec: 2, isRed: !!r.metRedTC },
+        { name: "Colostrum Score", val: r.col_score, unit: "", isScore: true },
+        { name: "Metabolic Score", val: r.met_score, unit: "", isScore: true }
+      ];
+
+      items.forEach(it => {
+        const row = document.createElement("div");
+        row.style.cssText = "display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 12px;";
+        const label = document.createElement("span");
+        label.style.cssText = "font-weight: 600; color: #334155;";
+        label.textContent = it.name;
+
+        const valSpan = document.createElement("span");
+        valSpan.style.cssText = it.isRed ? "font-weight: 800; color: #dc2626;" : "font-weight: 700; color: #0f172a;";
+        if (it.val !== null && it.val !== undefined && it.val !== "") {
+          if (it.isScore) {
+            valSpan.innerHTML = `<span class="score-pill ${it.val}">${it.val}</span>`;
+          } else {
+            valSpan.textContent = `${Number(it.val).toFixed(it.dec)} ${it.unit}`;
+          }
+        } else {
+          valSpan.textContent = "-";
+        }
+
+        row.appendChild(label);
+        row.appendChild(valSpan);
+        pList.appendChild(row);
+      });
+
+      document.getElementById("detailModal").classList.add("open");
+    }
+
+    function closeColostrumDetail() {
+      const modal = document.getElementById("detailModal");
+      if (modal) modal.classList.remove("open");
+    }
+  </script>
+
+  <!-- PDF Export Overlay & Preview Modal (FarmLabo Calf Nutri Colostrum Style) -->
+  <div id="pdfExportOverlay">
+    <div class="pdf-top-bar" id="pdfTopBar">
+      <div class="pdf-tab-sidebar">
+        <button type="button" class="pdf-tab-btn active" id="tabAddText">Add text</button>
+        <button type="button" class="pdf-tab-btn" id="tabFarm" onclick="alert('Farm info: Currently selected farm will be exported.')">Farm</button>
+        <button type="button" class="pdf-tab-btn" id="tabChart" onclick="togglePdfChartDropdown()">Chart</button>
+        <div class="pdf-chart-dropdown" id="pdfChartDropdown" style="display: none;">
+          <label><input type="checkbox" name="chartOpt" value="Transition" onchange="onPdfChartFilterChange()"> Transition</label>
+          <label><input type="checkbox" name="chartOpt" value="Downer" onchange="onPdfChartFilterChange()"> Downer</label>
+          <label><input type="checkbox" name="chartOpt" value="Liver Function" onchange="onPdfChartFilterChange()"> Liver Function</label>
+          <label><input type="checkbox" name="chartOpt" value="Calf Nutri: Colostrum" checked onchange="onPdfChartFilterChange()"> Calf Nutri: Colostrum</label>
+          <label><input type="checkbox" name="chartOpt" value="Calf Nutri: Nutrition" onchange="onPdfChartFilterChange()"> Calf Nutri: Nutrition</label>
+          <label><input type="checkbox" name="chartOpt" value="Nutri Balance" onchange="onPdfChartFilterChange()"> Nutri Balance</label>
+        </div>
+      </div>
+
+      <div class="pdf-editor-panel">
+        <div class="pdf-editor-toolbar">
+          <div class="pdf-tb-group">
+            <button type="button" class="pdf-tb-btn" style="font-weight: 800;">B</button>
+            <button type="button" class="pdf-tb-btn" style="font-style: italic;">I</button>
+            <button type="button" class="pdf-tb-btn" style="text-decoration: underline;">U</button>
+            <button type="button" class="pdf-tb-btn">🗎</button>
+          </div>
+          <div class="pdf-tb-divider"></div>
+          <div class="pdf-tb-group">
+            <select class="pdf-tb-select"><option>16</option><option>14</option><option>12</option></select>
+            <button type="button" class="pdf-tb-btn" style="font-weight: 800; color: #ca8a04;">A ▾</button>
+          </div>
+          <div class="pdf-tb-divider"></div>
+          <div class="pdf-tb-group">
+            <button type="button" class="pdf-tb-btn">☰</button>
+            <button type="button" class="pdf-tb-btn">☵</button>
+            <button type="button" class="pdf-tb-btn">T!</button>
+            <button type="button" class="pdf-tb-btn">🔗</button>
+            <button type="button" class="pdf-tb-btn">🖼</button>
+            <button type="button" class="pdf-tb-btn">?</button>
+          </div>
+        </div>
+        <textarea id="pdfTextInput" class="pdf-textarea" placeholder="Add text to your PDF. This can be recommendations for your customer or an explanation on the graphs." oninput="updatePdfCommentPreview()"></textarea>
+      </div>
+
+      <div class="pdf-actions">
+        <button type="button" class="btn-pdf-download" onclick="downloadPdfReport()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="12" y1="18" x2="12" y2="12"></line>
+            <line x1="9" y1="15" x2="15" y2="15"></line>
+          </svg>
+          <span>Download</span>
+        </button>
+        <button type="button" class="btn-pdf-help" onclick="alert('PDF Help: Use controls to add notes or toggle charts, then click Download.')">
+          ? Help
+        </button>
+        <button type="button" class="btn-pdf-close" onclick="closePdfExportModal()">
+          ✕ Close
+        </button>
+      </div>
+    </div>
+
+    <!-- 2-Page A4 Preview Sheets (Calf_Nutri_Colostrum (1) & (2) Style) -->
+    <div class="pdf-pages-wrapper">
+      <!-- Sheet 1: Colostrum & Metabolic Scores Table -->
+      <div class="pdf-sheet" id="pdfSheetPage1">
+        <div class="pdf-header-grid">
+          <div style="width: 140px;">
+            <div style="font-size: 11px; font-weight: 700; color: #0284c7;">BoviData Report</div>
+            <div style="font-size: 9.5px; color: #64748b;">Slide: Calf Nutri (Colostrum)</div>
+          </div>
+          <div class="pdf-header-center">
+            <h2 style="font-size: 18px; font-weight: 800; color: #0f172a; margin: 0 0 4px 0;">Klevet Koeienpraktijk</h2>
+            <div style="font-size: 11px; color: #64748b; display: flex; align-items: center; justify-content: center; gap: 8px;">
+              <img src="logo/logo_klevet.jpeg" alt="klevet koeienpraktijk" style="height: 22px; width: auto; vertical-align: middle; object-fit: contain;" />
+              <span>|</span>
+              <span>Derpt 14, 5476VW Vorstenbosch</span>
+            </div>
+          </div>
+          <div class="pdf-bovilab-logo" style="width: 140px;">
+            <div style="font-size: 20px; font-weight: 900; color: #dc2626; letter-spacing: -0.5px;">BoviLab</div>
+            <div style="font-size: 8px; font-weight: 700; color: #dc2626; text-transform: uppercase;">On-Farm Blood Testing System</div>
+            <div style="font-size: 10px; color: #64748b; margin-top: 3px;" id="pdfDateDisplay">09 November 2026</div>
+          </div>
+        </div>
+
+        <div class="pdf-subinfo-row">
+          <div>Farm: <strong id="pdfFarmDisplay">-</strong></div>
+          <div>Period: <strong id="pdfPeriodDisplay">-</strong></div>
+          <div>Calves: <strong id="pdfCalfCountDisplay">0</strong></div>
+        </div>
+
+        <div id="pdfCommentPreview" class="pdf-comment-box" style="display: none;"></div>
+
+        <div style="overflow-x: auto; margin-top: 8px;">
+          <table class="pdf-preview-table">
+            <thead>
+              <tr>
+                <th style="width: 78px;">Date / Time</th>
+                <th style="width: 48px;">Farm</th>
+                <th style="width: 55px;">Cow ID</th>
+                <th style="width: 34px; text-align: center;">WoA</th>
+                <th style="width: 90px;">Colostrum score</th>
+                <th class="num-col" style="width: 40px;">GGT</th>
+                <th class="num-col" style="width: 40px;">TP</th>
+                <th style="width: 115px;">Check for:</th>
+                <th style="width: 90px;">Metabolic score</th>
+                <th class="num-col" style="width: 40px;">ALB</th>
+                <th class="num-col" style="width: 40px;">TC</th>
+                <th style="width: 115px;">Check for:</th>
+              </tr>
+            </thead>
+            <tbody id="pdfTableBodyPage1"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Sheet 2: Continuation Table + 2 Donut Cards (Colostrum & Metabolic) -->
+      <div class="pdf-sheet" id="pdfSheetPage2">
+        <div class="pdf-header-grid">
+          <div style="width: 140px;">
+            <div style="font-size: 11px; font-weight: 700; color: #0284c7;">BoviData Report</div>
+            <div style="font-size: 9.5px; color: #64748b;">Slide: Calf Nutri (Page 2)</div>
+          </div>
+          <div class="pdf-header-center">
+            <h2 style="font-size: 16px; font-weight: 800; color: #0f172a; margin: 0 0 2px 0;">Klevet Koeienpraktijk</h2>
+          </div>
+          <div class="pdf-bovilab-logo" style="width: 140px;">
+            <div style="font-size: 18px; font-weight: 900; color: #dc2626; letter-spacing: -0.5px;">BoviLab</div>
+          </div>
+        </div>
+
+        <div style="overflow-x: auto; margin-top: 4px;">
+          <table class="pdf-preview-table">
+            <thead>
+              <tr>
+                <th style="width: 78px;">Date / Time</th>
+                <th style="width: 48px;">Farm</th>
+                <th style="width: 55px;">Cow ID</th>
+                <th style="width: 34px; text-align: center;">WoA</th>
+                <th style="width: 90px;">Colostrum score</th>
+                <th class="num-col" style="width: 40px;">GGT</th>
+                <th class="num-col" style="width: 40px;">TP</th>
+                <th style="width: 115px;">Check for:</th>
+                <th style="width: 90px;">Metabolic score</th>
+                <th class="num-col" style="width: 40px;">ALB</th>
+                <th class="num-col" style="width: 40px;">TC</th>
+                <th style="width: 115px;">Check for:</th>
+              </tr>
+            </thead>
+            <tbody id="pdfTableBodyPage2"></tbody>
+          </table>
+        </div>
+        <div style="font-size: 8.5px; color: #64748b; font-style: italic; margin-top: 4px; text-align: left;">
+          Measurement units: Albumine - g/L, BUN - mmol/L, Cholesterol - mmol/L, BHB - mmol/L, GGT - U/L, Protein - g/L
+        </div>
+
+        <!-- 2 Side-by-Side Donut Score Cards (Aligned with Calf_Nutri_Colostrum (2).jpeg) -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px;">
+          <!-- Colostrum Score Card -->
+          <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; background: #ffffff;">
+            <div style="font-size: 12px; font-weight: 700; color: #1e293b; text-align: center; margin-bottom: 8px;">
+              Colostrum score
+            </div>
+            <div style="display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 12px;">
+              <!-- Legend -->
+              <div id="pdfColLegend" style="display: flex; flex-direction: column; gap: 3px; font-size: 9.5px; color: #334155;">
+                <div style="display: flex; align-items: center; gap: 4px;"><span style="width: 7px; height: 7px; background: #9333ea; border-radius: 1px;"></span> Optimal</div>
+                <div style="display: flex; align-items: center; gap: 4px;"><span style="width: 7px; height: 7px; background: #16a34a; border-radius: 1px;"></span> Good</div>
+                <div style="display: flex; align-items: center; gap: 4px;"><span style="width: 7px; height: 7px; background: #eab308; border-radius: 1px;"></span> Moderate</div>
+                <div style="display: flex; align-items: center; gap: 4px;"><span style="width: 7px; height: 7px; background: #dc2626; border-radius: 1px;"></span> Insufficient</div>
+              </div>
+              <!-- Donut SVG -->
+              <div id="pdfColDonutSvg" style="width: 110px; height: 110px;"></div>
+            </div>
+            <!-- Summary Table -->
+            <table style="width: 100%; border-collapse: collapse; font-size: 9px; text-align: center; border-top: 1px solid #cbd5e1;">
+              <thead>
+                <tr style="background: #f8fafc; color: #475569; font-weight: 700;">
+                  <th style="padding: 4px 6px; text-align: left;">Group</th>
+                  <th style="padding: 4px 6px; text-align: right;">Number of cows</th>
+                </tr>
+              </thead>
+              <tbody id="pdfColSummaryBody"></tbody>
+            </table>
+          </div>
+
+          <!-- Metabolic Score Card -->
+          <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; background: #ffffff;">
+            <div style="font-size: 12px; font-weight: 700; color: #1e293b; text-align: center; margin-bottom: 8px;">
+              Metabolic score
+            </div>
+            <div style="display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 12px;">
+              <!-- Legend -->
+              <div id="pdfMetLegend" style="display: flex; flex-direction: column; gap: 3px; font-size: 9.5px; color: #334155;">
+                <div style="display: flex; align-items: center; gap: 4px;"><span style="width: 7px; height: 7px; background: #9333ea; border-radius: 1px;"></span> Optimal</div>
+                <div style="display: flex; align-items: center; gap: 4px;"><span style="width: 7px; height: 7px; background: #16a34a; border-radius: 1px;"></span> Good</div>
+                <div style="display: flex; align-items: center; gap: 4px;"><span style="width: 7px; height: 7px; background: #eab308; border-radius: 1px;"></span> Moderate</div>
+                <div style="display: flex; align-items: center; gap: 4px;"><span style="width: 7px; height: 7px; background: #dc2626; border-radius: 1px;"></span> Insufficient</div>
+              </div>
+              <!-- Donut SVG -->
+              <div id="pdfMetDonutSvg" style="width: 110px; height: 110px;"></div>
+            </div>
+            <!-- Summary Table -->
+            <table style="width: 100%; border-collapse: collapse; font-size: 9px; text-align: center; border-top: 1px solid #cbd5e1;">
+              <thead>
+                <tr style="background: #f8fafc; color: #475569; font-weight: 700;">
+                  <th style="padding: 4px 6px; text-align: left;">Group</th>
+                  <th style="padding: 4px 6px; text-align: right;">Number of cows</th>
+                </tr>
+              </thead>
+              <tbody id="pdfMetSummaryBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <script>
+    function togglePdfChartDropdown() {
+      const dd = document.getElementById("pdfChartDropdown");
+      if (dd) dd.style.display = (dd.style.display === "none" || !dd.style.display) ? "flex" : "none";
+    }
+
+    function onPdfChartFilterChange() {}
+
+    function openPdfExportModal() {
+      document.getElementById("pdfFarmDisplay").textContent = (selectedFarm === "ALL" ? "All Farms" : selectedFarm);
+      document.getElementById("pdfPeriodDisplay").textContent = `${rangeStartDate || '-'} to ${rangeEndDate || '-'}`;
+      document.getElementById("pdfCalfCountDisplay").textContent = filteredRecords.length;
+
+      renderPdfColostrumTables();
+      renderPdfColostrumDonuts();
+
+      const overlay = document.getElementById("pdfExportOverlay");
+      overlay.style.display = "block";
+      overlay.classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    // Function 'closePdfExportModal' is now provided by js/bovidata-common.js
+    function updatePdfCommentPreview() {
+      const txt = document.getElementById("pdfTextInput").value;
+      const preview = document.getElementById("pdfCommentPreview");
+      if (txt.trim()) {
+        preview.textContent = txt;
+        preview.style.display = "block";
+      } else {
+        preview.textContent = "";
+        preview.style.display = "none";
+      }
+    }
+
+    function downloadPdfReport() {
+      window.print();
+    }
+
+    function renderPdfColostrumTables() {
+      const tbody1 = document.getElementById("pdfTableBodyPage1");
+      const tbody2 = document.getElementById("pdfTableBodyPage2");
+      const sheet2 = document.getElementById("pdfSheetPage2");
+      const sheetsContainer = sheet2 ? sheet2.parentNode : null;
+      if (sheetsContainer) {
+        sheetsContainer.querySelectorAll(".pdf-dynamic-mid-sheet").forEach(el => el.remove());
+      }
+      tbody1.innerHTML = "";
+      tbody2.innerHTML = "";
+
+      const makeRow = (r) => {
+        const tr = document.createElement("tr");
+        const dtDisp = r.measurement_time ? String(r.measurement_time).slice(0, 16) : (r.date || '-');
+        const ggtPdfStyle = r.colRedGGT ? "font-weight: 800; color: #dc2626;" : "";
+        const tpPdfStyle = r.colRedTP ? "font-weight: 800; color: #dc2626;" : "";
+        const albPdfStyle = r.metRedALB ? "font-weight: 800; color: #dc2626;" : "";
+        const tcPdfStyle = r.metRedTC ? "font-weight: 800; color: #dc2626;" : "";
+        tr.innerHTML = `
+          <td>${dtDisp}</td>
+          <td><strong>${r.farm_id || '-'}</strong></td>
+          <td><strong style="color: #0284c7;">${r.cow_id}</strong></td>
+          <td style="text-align: center; color: #64748b; font-weight: 600;">${r.age != null ? r.age : '-'}</td>
+          <td><span class="score-pill ${r.col_score || ''}" style="font-size: 8px; padding: 1.5px 5px;">${r.col_score || '-'}</span></td>
+          <td class="num-col" style="${ggtPdfStyle}">${r.GGT != null ? Math.round(r.GGT) : '-'}</td>
+          <td class="num-col" style="${tpPdfStyle}">${r.TP != null ? Number(r.TP).toFixed(1) : '-'}</td>
+          <td style="font-size: 8px; color: #475569; white-space: normal; line-height: 1.1;">${(r.col_remarks || r.col_remark) || '-'}</td>
+          <td><span class="score-pill ${r.met_score || ''}" style="font-size: 8px; padding: 1.5px 5px;">${r.met_score || '-'}</span></td>
+          <td class="num-col" style="${albPdfStyle}">${r.ALB != null ? Number(r.ALB).toFixed(1) : '-'}</td>
+          <td class="num-col" style="${tcPdfStyle}">${r.TC != null ? Number(r.TC).toFixed(2) : '-'}</td>
+          <td style="font-size: 8px; color: #475569; white-space: normal; line-height: 1.1;">${(r.met_remarks || r.met_remark) || '-'}</td>
+        `;
+        return tr;
+      };
+
+      const p1 = filteredRecords.slice(0, 18);
+      p1.forEach(r => tbody1.appendChild(makeRow(r)));
+
+      const remaining = filteredRecords.slice(18);
+      const finalRowsLimit = 14;
+      let lastRows = [];
+      let midChunks = [];
+      if (remaining.length <= finalRowsLimit) {
+        lastRows = remaining;
+      } else {
+        const midPool = remaining.slice(0, remaining.length - finalRowsLimit);
+        lastRows = remaining.slice(remaining.length - finalRowsLimit);
+        for (let i = 0; i < midPool.length; i += 24) {
+          midChunks.push(midPool.slice(i, i + 24));
+        }
+      }
+
+      if (sheetsContainer && sheet2) {
+        midChunks.forEach((chunk, idx) => {
+          const midSheet = document.createElement("div");
+          midSheet.className = "pdf-sheet pdf-dynamic-mid-sheet";
+          midSheet.innerHTML = `
+            <div class="pdf-header-grid">
+              <div style="width: 140px;">
+                <div style="font-size: 11px; font-weight: 700; color: #0284c7;">BoviData Report</div>
+                <div style="font-size: 9.5px; color: #64748b;">Slide: Calf Nutri (Page ${idx + 2})</div>
+              </div>
+              <div class="pdf-header-center">
+                <h2 style="font-size: 16px; font-weight: 800; color: #0f172a; margin: 0 0 2px 0;">Klevet Koeienpraktijk</h2>
+              </div>
+              <div class="pdf-bovilab-logo" style="width: 140px;">
+                <div style="font-size: 18px; font-weight: 900; color: #dc2626; letter-spacing: -0.5px;">BoviLab</div>
+              </div>
+            </div>
+            <div style="overflow-x: auto; margin-top: 4px;">
+              <table class="pdf-preview-table">
+                <thead>
+                  <tr>
+                    <th style="width: 78px;">Date / Time</th>
+                    <th style="width: 48px;">Farm</th>
+                    <th style="width: 55px;">Cow ID</th>
+                    <th style="width: 34px; text-align: center;">WoA</th>
+                    <th style="width: 90px;">Colostrum score</th>
+                    <th class="num-col" style="width: 40px;">GGT</th>
+                    <th class="num-col" style="width: 40px;">TP</th>
+                    <th style="width: 115px;">Check for:</th>
+                    <th style="width: 90px;">Metabolic score</th>
+                    <th class="num-col" style="width: 40px;">ALB</th>
+                    <th class="num-col" style="width: 40px;">TC</th>
+                    <th style="width: 115px;">Check for:</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          `;
+          const midTbody = midSheet.querySelector("tbody");
+          chunk.forEach(r => midTbody.appendChild(makeRow(r)));
+          sheetsContainer.insertBefore(midSheet, sheet2);
+        });
+      }
+
+      const lastPageNum = midChunks.length + 2;
+      const p2SlideEl = sheet2 ? sheet2.querySelector(".pdf-header-grid div:first-child div:nth-child(2)") : null;
+      if (p2SlideEl) p2SlideEl.textContent = `Slide: Calf Nutri (Page ${lastPageNum})`;
+
+      lastRows.forEach(r => tbody2.appendChild(makeRow(r)));
+
+      if (lastRows.length === 0) {
+        const trEmpty = document.createElement("tr");
+        trEmpty.innerHTML = `<td colspan="12" style="text-align: center; color: #94a3b8; font-style: italic; padding: 10px;">(All ${p1.length} sample records displayed on Page 1)</td>`;
+        tbody2.appendChild(trEmpty);
+      }
+    }
+
+    function renderPdfColostrumDonuts() {
+      const colCounts = { Optimal: 0, Good: 0, Moderate: 0, Insufficient: 0 };
+      const metCounts = { Optimal: 0, Good: 0, Moderate: 0, Insufficient: 0 };
+
+      filteredRecords.forEach(r => {
+        if (colCounts[r.col_score] !== undefined) colCounts[r.col_score]++;
+        if (metCounts[r.met_score] !== undefined) metCounts[r.met_score]++;
+      });
+
+      const colors = { Optimal: "#9333ea", Good: "#16a34a", Moderate: "#eab308", Insufficient: "#dc2626" };
+      const total = filteredRecords.length || 1;
+
+      const buildDonut = (counts) => {
+        const rOuter = 46, rInner = 28, cx = 55, cy = 55;
+        let cumAngle = -Math.PI / 2;
+        let paths = "";
+        const order = ["Optimal", "Good", "Moderate", "Insufficient"];
+
+        order.forEach(k => {
+          const count = counts[k] || 0;
+          if (count === 0) return;
+          const sliceAngle = (count / total) * 2 * Math.PI;
+          const endAngle = cumAngle + sliceAngle;
+
+          const x1 = cx + rOuter * Math.cos(cumAngle);
+          const y1 = cy + rOuter * Math.sin(cumAngle);
+          const x2 = cx + rOuter * Math.cos(endAngle);
+          const y2 = cy + rOuter * Math.sin(endAngle);
+          const x3 = cx + rInner * Math.cos(endAngle);
+          const y3 = cy + rInner * Math.sin(endAngle);
+          const x4 = cx + rInner * Math.cos(cumAngle);
+          const y4 = cy + rInner * Math.sin(cumAngle);
+
+          const largeArc = sliceAngle > Math.PI ? 1 : 0;
+          const d = `M ${x1} ${y1} A ${rOuter} ${rOuter} 0 ${largeArc} 1 ${x2} ${y2} L ${x3} ${y3} A ${rInner} ${rInner} 0 ${largeArc} 0 ${x4} ${y4} Z`;
+          paths += `<path d="${d}" fill="${colors[k]}" stroke="#ffffff" stroke-width="1.2" />`;
+          cumAngle = endAngle;
+        });
+        return `<svg viewBox="0 0 110 110" style="width: 100%; height: 100%; display: block;">${paths}</svg>`;
+      };
+
+      document.getElementById("pdfColDonutSvg").innerHTML = buildDonut(colCounts);
+      document.getElementById("pdfMetDonutSvg").innerHTML = buildDonut(metCounts);
+
+      // Tables
+      const fillTable = (id, counts) => {
+        const tb = document.getElementById(id);
+        tb.innerHTML = "";
+        ["Optimal", "Good", "Moderate", "Insufficient"].forEach(k => {
+          const tr = document.createElement("tr");
+          tr.style.borderBottom = "1px solid #f1f5f9";
+          tr.innerHTML = `<td style="padding: 3px 6px; text-align: left; font-weight: 600; color: #334155;">${k}</td><td style="padding: 3px 6px; text-align: right; font-weight: 700; color: #0f172a;">${counts[k]}</td>`;
+          tb.appendChild(tr);
+        });
+      };
+
+      fillTable("pdfColSummaryBody", colCounts);
+      fillTable("pdfMetSummaryBody", metCounts);
+    }
+  </script>
+
+</body>
+</html>

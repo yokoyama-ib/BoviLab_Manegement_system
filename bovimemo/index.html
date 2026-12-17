@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="SWwE6x6346TN34o6efTSRLlJ577bTNBKLIpEjC73">
+  <meta name="robots" content="noindex"/>
+
+  <title>BoviLab</title>
+
+  <script>
+  // On page load or when changing themes, best to add inline in `head` to avoid FOUC
+  if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+    document.documentElement.classList.add('dark');
+  } else {
+    document.documentElement.classList.remove('dark')
+  }
+</script>
+  <link rel="preload" as="style" href="build/assets/app-46ca0332.css" /><link rel="modulepreload" as="script" href="build/assets/app-28d3ae61.js" /><link rel="stylesheet" href="build/assets/app-46ca0332.css" /><script defer src="build/assets/app-28d3ae61.js"></script>
+</head>
+<body
+      class="bg-gray-300 dark:bg-gray-700 text-text dark:text-text-dark before:fixed before:block before:w-full before:h-full"
+  >
+<header
+      class="fixed w-full bg-primary-bg dark:bg-primary-bg-dark bg-opacity-80 flex justify-between items-center px-3 h-16 pc:h-10 shadow-md"
+  >
+  <span class="w-10 h-10 block pc:hidden"></span>
+  <a href="index.html">
+    <h1 class="text-4xl pc:text-xl italic font-bold text-primary-txt logo-shadow text-center">
+                        BoviLab
+                  </h1>
+  </a>
+  <div class="relative w-10 h-10 pc:w-6 pc:h-6 rounded-full cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="w-full h-full fill-primary-txt appearance-none" type="button"
+           data-dropdown-toggle="accountNavigation"
+           data-dropdown-placement="bottom-end">
+        <!--! Font Awesome Pro 6.1.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license (Commercial License) Copyright 2022 Fonticons, Inc. -->
+        <path
+          d="M495.9 166.6C499.2 175.2 496.4 184.9 489.6 191.2L446.3 230.6C447.4 238.9 448 247.4 448 256C448 264.6 447.4 273.1 446.3 281.4L489.6 320.8C496.4 327.1 499.2 336.8 495.9 345.4C491.5 357.3 486.2 368.8 480.2 379.7L475.5 387.8C468.9 398.8 461.5 409.2 453.4 419.1C447.4 426.2 437.7 428.7 428.9 425.9L373.2 408.1C359.8 418.4 344.1 427 329.2 433.6L316.7 490.7C314.7 499.7 307.7 506.1 298.5 508.5C284.7 510.8 270.5 512 255.1 512C241.5 512 227.3 510.8 213.5 508.5C204.3 506.1 197.3 499.7 195.3 490.7L182.8 433.6C167 427 152.2 418.4 138.8 408.1L83.14 425.9C74.3 428.7 64.55 426.2 58.63 419.1C50.52 409.2 43.12 398.8 36.52 387.8L31.84 379.7C25.77 368.8 20.49 357.3 16.06 345.4C12.82 336.8 15.55 327.1 22.41 320.8L65.67 281.4C64.57 273.1 64 264.6 64 256C64 247.4 64.57 238.9 65.67 230.6L22.41 191.2C15.55 184.9 12.82 175.3 16.06 166.6C20.49 154.7 25.78 143.2 31.84 132.3L36.51 124.2C43.12 113.2 50.52 102.8 58.63 92.95C64.55 85.8 74.3 83.32 83.14 86.14L138.8 103.9C152.2 93.56 167 84.96 182.8 78.43L195.3 21.33C197.3 12.25 204.3 5.04 213.5 3.51C227.3 1.201 241.5 0 256 0C270.5 0 284.7 1.201 298.5 3.51C307.7 5.04 314.7 12.25 316.7 21.33L329.2 78.43C344.1 84.96 359.8 93.56 373.2 103.9L428.9 86.14C437.7 83.32 447.4 85.8 453.4 92.95C461.5 102.8 468.9 113.2 475.5 124.2L480.2 132.3C486.2 143.2 491.5 154.7 495.9 166.6V166.6zM256 336C300.2 336 336 300.2 336 255.1C336 211.8 300.2 175.1 256 175.1C211.8 175.1 176 211.8 176 255.1C176 300.2 211.8 336 256 336z"/>
+      </svg>
+        <div id="accountNavigation"
+                    class="z-10 hidden bg-background-from dark:bg-background-dark-from divide-y shadow-lg w-44 cursor-default"
+             >
+            <ul class="py-1 text-sm text-primary-txt" aria-labelledby="dropdownInformationButton">
+                <li>
+          <button type="button" id="theme-toggle" type="button" class="flex px-4 py-2 items-center justify-between w-full hover:bg-primary-bg-sub">
+            テーマ切替
+            <svg id="theme-toggle-dark-icon" viewBox="0 0 512 512" class="hidden w-5 h-5" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+              <!--! Font Awesome Pro 6.1.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license (Commercial License) Copyright 2022 Fonticons, Inc. -->
+              <path
+                d="M32 256c0-123.8 100.3-224 223.8-224c11.36 0 29.7 1.668 40.9 3.746c9.616 1.777 11.75 14.63 3.279 19.44C245 86.5 211.2 144.6 211.2 207.8c0 109.7 99.71 193 208.3 172.3c9.561-1.805 16.28 9.324 10.11 16.95C387.9 448.6 324.8 480 255.8 480C132.1 480 32 379.6 32 256z"/>
+            </svg>
+            <svg id="theme-toggle-light-icon" viewBox="0 0 512 512" class="hidden w-5 h-5" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+              <!--! Font Awesome Pro 6.1.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license (Commercial License) Copyright 2022 Fonticons, Inc. -->
+              <path
+                d="M256 159.1c-53.02 0-95.1 42.98-95.1 95.1S202.1 351.1 256 351.1s95.1-42.98 95.1-95.1S309 159.1 256 159.1zM509.3 347L446.1 255.1l63.15-91.01c6.332-9.125 1.104-21.74-9.826-23.72l-109-19.7l-19.7-109c-1.975-10.93-14.59-16.16-23.72-9.824L256 65.89L164.1 2.736c-9.125-6.332-21.74-1.107-23.72 9.824L121.6 121.6L12.56 141.3C1.633 143.2-3.596 155.9 2.736 164.1L65.89 256l-63.15 91.01c-6.332 9.125-1.105 21.74 9.824 23.72l109 19.7l19.7 109c1.975 10.93 14.59 16.16 23.72 9.824L256 446.1l91.01 63.15c9.127 6.334 21.75 1.107 23.72-9.822l19.7-109l109-19.7C510.4 368.8 515.6 356.1 509.3 347zM256 383.1c-70.69 0-127.1-57.31-127.1-127.1c0-70.69 57.31-127.1 127.1-127.1s127.1 57.3 127.1 127.1C383.1 326.7 326.7 383.1 256 383.1z"/>
+            </svg>
+          </button>
+        </li>
+      </ul>
+          </div>
+  </div>
+</header>
+<div class="layout flex justify-between pt-16 pc:pt-10 min-h-screen h-full">
+  <div class="relative pb-64 w-full">
+    <main>
+      <section id="contents" class="w-full flex flex-wrap items-start justify-center pc:p-4">
+        <!-- Page Content -->
+        <div class="bg-panel dark:bg-panel-dark bg-opacity-70 dark:bg-opacity-80 text-text dark:text-text-dark my-2 mx-0 pc:mx-2 shadow-lg w-full max-w-[35rem]">
+  <div class="flex">
+    <a href="home.htmlset-locale/en" class="inline-block py-2 w-1/2 px-4 cursor-pointer text-center bg-primary-txt dark:bg-primary-bg-dark hover:bg-opacity-70 dark:hover:bg-opacity-70 hover:text-primary-bg dark:hover:text-primary-txt-sub" >
+  language - English
+</a>
+    <button type="button" id="dateFormat" data-dropdown-toggle="date_format_list" type="button"
+  class="inline-flex items-center justify-center text-xs pc:text-sm inline-block py-2 w-1/2 px-4 cursor-pointer text-center bg-primary-txt dark:bg-primary-bg-dark hover:bg-opacity-70 dark:hover:bg-opacity-70 hover:text-primary-bg dark:hover:text-primary-txt-sub">
+  日付表示形式（Y-m-d）
+  <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+  </svg>
+</button>
+<!-- Dropdown menu -->
+<div id="date_format_list" class="z-10 hidden bg-white divide-y divide-gray-100 rounded shadow w-32 dark:bg-gray-700 min-w-[10em]">
+  <ul class="text-gray-700 dark:text-gray-200" aria-labelledby="dateFormat">
+                            <li>
+          <a href="home.htmlset-date-format/YMD_A"
+             class="block p-4 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white">Y-m-d AM/PM</a>
+        </li>
+                        <li>
+          <a href="home.htmlset-date-format/MDY"
+             class="block p-4 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white">m-d-Y</a>
+        </li>
+                        <li>
+          <a href="home.htmlset-date-format/MDY_A"
+             class="block p-4 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white">m-d-Y AM/PM</a>
+        </li>
+                        <li>
+          <a href="home.htmlset-date-format/DMY"
+             class="block p-4 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white">d-m-Y</a>
+        </li>
+                        <li>
+          <a href="home.htmlset-date-format/DMY_A"
+             class="block p-4 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white">d-m-Y AM/PM</a>
+        </li>
+            </ul>
+</div>
+
+
+  </div>
+  <div class="p-4">
+        <h1 class="text-5xl italic font-bold text-primary-txt py-6 logo-shadow text-center">BoviLab</h1>
+    <div class="max-w-[25em] mx-auto p-2 mb-4 dark:bg-gradient-to-b from-primary-txt-sub">
+      <img class="m-auto w-52" src="build/assets/ib-logo-02eb9eb5.png" alt="logo">
+    </div>
+    <form method="GET" action="home.html" accept-charset="UTF-8" class="flex flex-wrap"><input name="_token" type="hidden" value="SWwE6x6346TN34o6efTSRLlJ577bTNBKLIpEjC73">
+
+    <div class="w-full m-2 max-w-[25em] mx-auto" >
+  <div class="relative">
+    <input class="block px-2 pb-1 pt-5 w-full text-cancel-txt dark:text-cancel-txt-dark bg-cancel-bg read-only:bg-opacity-20 dark:bg-cancel-bg-dark dark:read-only:bg-opacity-20 border-0 border-b-2 appearance-none focus:outline-none focus:ring-0 peer border-primary-bg dark:border-primary-bg-dark focus:border-primary-bg-sub" id="email" placeholder=" " name="email" type="text">
+    <label for="email" class="absolute text-input-txt duration-200 transform -translate-y-4 scale-75 top-4 z-10 origin-[0] left-2 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-4 peer-focus:text-primary-bg-sub dark:peer-focus:text-primary-bg-light">IDまたはメールアドレス</label>
+  </div>
+  </div>
+    <div class="w-full m-2 max-w-[25em] mx-auto" >
+  <div class="relative">
+    <input class="block px-2 pb-1 pt-5 w-full text-cancel-txt dark:text-cancel-txt-dark bg-cancel-bg read-only:bg-opacity-20 dark:bg-cancel-bg-dark dark:read-only:bg-opacity-20 border-0 border-b-2 appearance-none focus:outline-none focus:ring-0 peer border-primary-bg dark:border-primary-bg-dark focus:border-primary-bg-sub" id="password" placeholder=" " name="password" type="password" value="">
+    <label for="password" class="absolute text-input-txt duration-200 transform -translate-y-4 scale-75 top-4 z-10 origin-[0] left-2 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-4 peer-focus:text-primary-bg-sub dark:peer-focus:text-primary-bg-light">パスワード</label>
+  </div>
+  </div>
+    <input class="inline-block font-bold py-2 px-4 shadow-md hover:shadow-none disabled:shadow-none cursor-pointer disabled:cursor-default m-2 mt-4 mx-auto w-[15em] btn-primary" type="submit" value="ログイン">
+
+    <div class="w-full"></div>
+    <a class="inline-block font-bold py-2 px-4 shadow-md hover:shadow-none cursor-pointer m-2 mt-4 mx-auto w-[15em] btn-normal text-center"
+       href="home.htmlregister">新規登録</a>
+    <div class="w-full"></div>
+    <a class="m-auto text-primary-bg dark:text-primary-txt font-bold underline p-4"
+       href="home.htmlforgot-password">パスワードを忘れた場合</a>
+    </form>
+  </div>
+</div>
+      </section>
+    </main>
+    <footer
+  class="absolute bottom-0 left-0 w-full h-64 overflow-hidden text-center bg-gradient-to-t from-background-from to-transparent shadow-[0_0_1rem_rgba(0,0,0,0.25)]">
+  <a class="inline-block" href="index.html">
+    <h1 class="text-5xl italic font-bold text-primary-txt pt-6 logo-shadow text-center">
+                        BoviLab
+                  </h1>
+  </a>
+  <span class="text-xs not-italic font-bold block">On farm blood testing system</span>
+  <img class="m-auto w-52 my-4" src="build/assets/ib-logo-02eb9eb5.png" alt="logo">
+  <div class="flex justify-around flex-wrap w-full pc:w-1/2 m-auto">
+                  <a class="text-primary-bg dark:text-primary-txt font-bold underline p-2 pc:p-4" href="https://ib-holdings.com/user-registration-terms/"
+           target="_blank">ユーザー登録規約</a>
+              <a class="text-primary-bg dark:text-primary-txt font-bold underline p-2 pc:p-4" href="https://ib-holdings.com/privacy/"
+       target="_blank">プライバシーポリシー</a>
+    <a class="text-primary-bg dark:text-primary-txt font-bold underline p-2 pc:p-4" href="https://ib-holdings.com/bovilab-support/"
+       target="_blank">BoviLabサポートページ</a>
+  </div>
+  <div class="absolute bottom-0 left-0 w-full bg-primary-bg dark:bg-primary-bg-dark text-sm font-bold text-cancel-txt-sub dark;text-cancel-txt-dark">©2022 I.B
+    Co., Ltd.
+  </div>
+</footer>
+  </div>
+</div>
+
+<script>
+// Mockup UI Helper Script
+document.addEventListener('DOMContentLoaded', function() {
+  // 1. Sidebar Toggle
+  var sideToggle = document.getElementById('side-toggle');
+  var sidebarWrapper = document.getElementById('sidebar-wrapper');
+  if (sideToggle && sidebarWrapper) {
+    sideToggle.addEventListener('click', function(e) {
+      e.stopPropagation();
+      sidebarWrapper.classList.toggle('hidden');
+    });
+  }
+
+  // 2. Dropdown Toggles (Account, DateFormat, etc.)
+  document.querySelectorAll('[data-dropdown-toggle]').forEach(function(btn) {
+    var targetId = btn.getAttribute('data-dropdown-toggle');
+    var targetEl = document.getElementById(targetId);
+    if (targetEl) {
+      btn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        targetEl.classList.toggle('hidden');
+      });
+    }
+  });
+
+  // Close dropdowns on document click
+  document.addEventListener('click', function() {
+    document.querySelectorAll('[data-dropdown-toggle]').forEach(function(btn) {
+      var targetId = btn.getAttribute('data-dropdown-toggle');
+      var targetEl = document.getElementById(targetId);
+      if (targetEl && !targetEl.classList.contains('hidden')) {
+        targetEl.classList.add('hidden');
+      }
+    });
+  });
+
+  // 3. Accordion Toggles in Sidebar
+  document.querySelectorAll('[data-accordion-target]').forEach(function(btn) {
+    var targetSel = btn.getAttribute('data-accordion-target');
+    var targetEl = document.querySelector(targetSel);
+    if (targetEl) {
+      btn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        targetEl.classList.toggle('hidden');
+        var isExpanded = !targetEl.classList.contains('hidden');
+        btn.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
+      });
+    }
+  });
+
+  // 4. Dark Theme Toggle
+  var themeToggle = document.getElementById('theme-toggle');
+  if (themeToggle) {
+    themeToggle.addEventListener('click', function(e) {
+      e.stopPropagation();
+      if (document.documentElement.classList.contains('dark')) {
+        document.documentElement.classList.remove('dark');
+        localStorage.setItem('color-theme', 'light');
+      } else {
+        document.documentElement.classList.add('dark');
+        localStorage.setItem('color-theme', 'dark');
+      }
+    });
+  }
+});
+</script>
+
+</body>
+</html>

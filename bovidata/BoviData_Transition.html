@@ -1,0 +1,2910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BoviData Dashboard - Transition</title>
+  <!-- Common BoviData Modular Stylesheets & JS -->
+  <link rel="stylesheet" href="css/bovidata-base.css">
+  <link rel="stylesheet" href="css/bovidata-header.css">
+  <link rel="stylesheet" href="css/bovidata-components.css">
+  <script src="js/bovidata-common.js"></script>
+  <script src="data/transition.data.js"></script>
+
+  <style>
+    :root {
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --border: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --c-blue: #2563eb;
+      --c-blue-light: #eff6ff;
+      --c-blue-border: #bfdbfe;
+      --c-purple: #9333ea;
+      --c-purple-light: #faf5ff;
+      --c-purple-border: #e9d5ff;
+      --c-red: #dc2626;
+      --c-red-light: #fef2f2;
+      --c-red-border: #fecaca;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background: var(--bg); color: var(--text-main); min-height: 100vh; padding: 6px 12px; }
+
+    .dashboard-container {
+      max-width: 1360px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      border-radius: 14px;
+      box-shadow: 0 4px 20px -2px rgba(0,0,0,0.06);
+      border: 1px solid var(--border);
+      overflow: visible;
+    }
+
+    .badge {
+      background: #0284c7;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+
+    /* Control Panel & Controls */
+    .control-panel {
+      padding: 12px 24px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    /* Toolbar & Tab Styles moved to css/bovidata-components.css */
+
+    .farm-select-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    .farm-select-pill select {
+      border: none;
+      background: transparent;
+      font-size: 12px;
+      font-weight: 700;
+      color: #0f172a;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .selectors-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .ctrl-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    .ctrl-box label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+    }
+    .ctrl-box select {
+      border: none;
+      background: transparent;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      outline: none;
+    }
+    #datePresetButtons .tab-btn {
+      padding: 3px 9px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
+
+    /* Toggle Switch */
+    .toggle-split-container {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 8px;
+    }
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 34px;
+      height: 19px;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #cbd5e1;
+      transition: .2s;
+      border-radius: 19px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 13px;
+      width: 13px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .2s;
+      border-radius: 50%;
+    }
+    input:checked + .slider { background-color: #0284c7; }
+    input:checked + .slider:before { transform: translateX(15px); }
+
+    .toggle-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      user-select: none;
+      cursor: pointer;
+    }
+
+    .chip-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+    .chip-dot.blue { background: var(--c-blue); }
+    .chip-dot.purple { background: var(--c-purple); }
+    .chip-dot.red { background: var(--c-red); }
+
+    /* Main Content */
+    .content-area { padding: 18px 24px; }
+
+    /* KPI Display (Default: Single Full-width Bar) */
+    .kpi-single-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(to right, #ffffff, #f8fbff);
+      border: 1.5px solid var(--c-blue-border);
+      border-radius: 12px;
+      padding: 12px 20px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .kpi-single-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .kpi-single-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #1e40af;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .kpi-single-period {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .kpi-single-metrics {
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+    }
+    .kpi-mini-box {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .kpi-mini-label { font-size: 11px; color: var(--text-muted); }
+    .kpi-mini-val { font-size: 17px; font-weight: 700; color: var(--text-main); }
+
+    /* KPI Comparison Grid (When Split is ON) */
+    .kpi-comparison-grid {
+      display: none; /* toggled by JS */
+      grid-template-columns: 1fr auto 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+    .kpi-card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 12px 16px;
+      border: 1.5px solid var(--border);
+    }
+    .kpi-card.p1 {
+      border-color: var(--c-blue-border);
+      background: linear-gradient(to bottom, #ffffff, #f8fbff);
+    }
+    .kpi-card.p_purple {
+      border-color: var(--c-purple-border);
+      background: linear-gradient(to bottom, #ffffff, #faf5ff);
+    }
+    .kpi-card.p2 {
+      border-color: var(--c-red-border);
+      background: linear-gradient(to bottom, #ffffff, #fffafa);
+    }
+    .kpi-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .kpi-card-title {
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .kpi-card.p1 .kpi-card-title { color: #1e40af; }
+    .kpi-card.p_purple .kpi-card-title { color: #7e22ce; }
+    .kpi-card.p2 .kpi-card-title { color: #991b1b; }
+    .kpi-card-sub { font-size: 11px; color: var(--text-muted); }
+
+    .kpi-metrics-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .kpi-metric-box {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+    }
+    .kpi-metric-label { font-size: 10.5px; color: var(--text-muted); margin-bottom: 2px; }
+    .kpi-metric-val { font-size: 16px; font-weight: 700; color: var(--text-main); }
+
+    .kpi-effect-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 14px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+      min-width: 160px;
+      text-align: center;
+    }
+    .effect-title { font-size: 10.5px; font-weight: 700; color: #64748b; margin-bottom: 3px; text-transform: uppercase; }
+    .effect-badge {
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 3px;
+    }
+    .effect-badge.improved { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+    .effect-badge.worsened { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+    .effect-badge.unchanged { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
+    .effect-sub { font-size: 11px; color: #64748b; }
+
+    /* Standards & Parity Strip */
+    .standards-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+      margin-bottom: 0;
+      padding: 6px 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .target-standards-container {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .standards-edit-btn {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: #0284c7;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .standards-edit-btn:hover {
+      background: #f0f9ff;
+      border-color: #0284c7;
+      color: #0369a1;
+    }
+    .target-badge-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+    }
+    .target-badge-pill.close-up { border-left: 3px solid #f59e0b; }
+    .target-badge-pill.fresh { border-left: 3px solid #10b981; }
+    .pill-label { font-weight: 700; color: #334155; }
+    .pill-metric { color: #475569; }
+    .pill-range { color: #64748b; font-size: 10.5px; }
+
+    .parity-legend {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11.5px;
+      color: #475569;
+    }
+    .legend-item { display: flex; align-items: center; gap: 4px; }
+
+    /* SVG Chart */
+    .svg-container {
+      position: relative;
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      overflow: hidden;
+    }
+    svg { width: 100%; height: auto; display: block; }
+    .axis-label { font-size: 11px; fill: #64748b; }
+    .axis-title { font-size: 12px; font-weight: 700; fill: #334155; }
+    .grid-line { stroke: #f1f5f9; stroke-width: 1; }
+    .calving-line { stroke: #ef4444; stroke-width: 1.5; stroke-dasharray: 4,3; }
+    .target-range-band { fill: #f0fdf4; opacity: 0.9; }
+    .target-line { stroke: #10b981; stroke-width: 1.5; stroke-dasharray: 5,4; }
+
+    /* Chart X-Axis Footer Controls */
+    .chart-xaxis-footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding-top: 6px;
+      padding-bottom: 2px;
+      user-select: none;
+    }
+    .xaxis-title-text {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    /* X-Axis toggle and stage filter styles moved to css/bovidata-components.css */
+
+    /* Tooltip */
+    #chartTooltip {
+      position: absolute;
+      display: none;
+      background: rgba(15, 23, 42, 0.95);
+      color: #ffffff;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      pointer-events: none;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      min-width: 150px;
+    }
+
+    
+    .parity-toggle-btn {
+      padding: 4px 16px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: none;
+      background: transparent;
+      color: #64748b;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .parity-toggle-btn:hover {
+      color: #1e293b;
+      background: #e2e8f0;
+    }
+    .parity-toggle-btn.active {
+      background: #0284c7;
+      color: #ffffff;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.12);
+    }
+
+    
+    /* PDF Export Overlay & Clean Modal */
+    #pdfExportOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #525659;
+      z-index: 9999;
+      overflow-y: auto;
+    }
+    #pdfExportOverlay.open {
+      display: block;
+    }
+    .pdf-top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #ffffff;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 12px 28px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .pdf-text-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .pdf-text-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .pdf-textarea {
+      width: 100%;
+      height: 52px;
+      padding: 8px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-family: inherit;
+      resize: vertical;
+      outline: none;
+      background: #f8fafc;
+      transition: all 0.15s ease;
+      box-sizing: border-box;
+    }
+    .pdf-textarea:focus {
+      border-color: #0284c7;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+    }
+    .pdf-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .btn-pdf-download {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 20px;
+      background: #15803d;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+    }
+    .btn-pdf-download:hover {
+      background: #16a34a;
+    }
+    .btn-pdf-close {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      background: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-pdf-close:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    /* PDF Sheet Styles (A4 Page Look) */
+    .pdf-pages-wrapper {
+      padding: 24px 0 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      align-items: center;
+    }
+    .pdf-sheet {
+      width: 800px;
+      min-height: 1100px;
+      background: #ffffff;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+      border-radius: 2px;
+      padding: 36px 44px;
+      box-sizing: border-box;
+      position: relative;
+    }
+    .pdf-header-grid {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+    .pdf-header-center {
+      text-align: center;
+      flex: 1;
+    }
+    .pdf-bovilab-logo {
+      text-align: right;
+      line-height: 1.1;
+    }
+    .pdf-subinfo-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-top: 1px solid #e2e8f0;
+      border-bottom: 1px solid #e2e8f0;
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: #475569;
+    }
+    .pdf-comment-box {
+      background: #f8fafc;
+      border-left: 4px solid #0284c7;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      color: #1e293b;
+      margin-bottom: 14px;
+      border-radius: 0 4px 4px 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.45;
+    }
+    .pdf-chart-card {
+      margin-bottom: 14px;
+    }
+    .pdf-chart-caption {
+      font-size: 9.5px;
+      color: #64748b;
+      margin-top: 2px;
+      text-align: left;
+    }
+    .pdf-table-container {
+      margin-top: 16px;
+      width: 100%;
+    }
+    .pdf-data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10.5px;
+      text-align: right;
+    }
+    .pdf-data-table th {
+      background: #94a3b8;
+      color: #ffffff;
+      padding: 4px 6px;
+      font-weight: 700;
+      border: 1px solid #cbd5e1;
+    }
+    .pdf-data-table th:nth-child(1),
+    .pdf-data-table th:nth-child(2),
+    .pdf-data-table th:nth-child(3) {
+      text-align: left;
+    }
+    .pdf-data-table td {
+      padding: 3px 6px;
+      border: 1px solid #e2e8f0;
+      color: #1e293b;
+    }
+    .pdf-data-table td:nth-child(1),
+    .pdf-data-table td:nth-child(2),
+    .pdf-data-table td:nth-child(3) {
+      text-align: left;
+    }
+    .pdf-data-table tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    /* Print Styles */
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #pdfExportOverlay, #pdfExportOverlay * {
+        visibility: visible !important;
+      }
+      #pdfExportOverlay {
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        background: #ffffff !important;
+        overflow: visible !important;
+      }
+      .pdf-top-bar {
+        display: none !important;
+      }
+      .pdf-pages-wrapper {
+        padding: 0 !important;
+        gap: 0 !important;
+      }
+      .pdf-sheet {
+        box-shadow: none !important;
+        margin: 0 !important;
+        padding: 25px 30px !important;
+        width: 100% !important;
+        min-height: auto !important;
+        page-break-after: always !important;
+      }
+      @page {
+        size: A4 portrait;
+        margin: 8mm;
+      }
+    }
+
+    /* Modals (Slide-in Panels) */
+    #detailModal, #standardsModal {
+      position: fixed;
+      top: 0;
+      right: -380px;
+      width: 360px;
+      height: 100vh;
+      background: #ffffff;
+      box-shadow: -4px 0 24px rgba(0,0,0,0.15);
+      z-index: 1000;
+      padding: 16px 16px;
+      box-sizing: border-box;
+      transition: right 0.25s ease;
+      overflow-y: auto;
+    }
+    #detailModal.open, #standardsModal.open { right: 0; }
+    .modal-close { position: absolute; top: 18px; right: 18px; font-size: 20px; cursor: pointer; color: #94a3b8; }
+  
+    .stage-pill-btn {
+      padding: 3px 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #64748b;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .stage-pill-btn.active {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #0284c7;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="dashboard-container">
+    <!-- Sticky Header & Toolbar Section -->
+    <div class="sticky-header-section" style="position: sticky; top: 0; z-index: 100; background: var(--card-bg, #ffffff); border-top-left-radius: 14px; border-top-right-radius: 14px;">
+      <!-- Header Container (populated by BoviData.initHeader) -->
+      <div id="appHeaderContainer"></div>
+
+      <!-- Shared Dynamic Chart Toolbar Container -->
+      <div id="chartToolbarContainer"></div>
+    </div>
+
+    <!-- Content Area: All Parameter Charts displayed vertically -->
+    <div class="content-area" id="chartsContainer">
+      <!-- Dynamically rendered per parameter (NEFA, BHBA, Ca, BUN, Mg, IP) -->
+    </div>
+
+    <!-- Shared Tooltip -->
+    <div id="chartTooltip" style="position: absolute; display: none; background: rgba(15, 23, 42, 0.95); color: #ffffff; padding: 8px 12px; border-radius: 8px; font-size: 12px; pointer-events: none; z-index: 1000; box-shadow: 0 4px 12px rgba(0,0,0,0.15); min-width: 150px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; gap: 8px;">
+        <b id="ttCow" style="color: #38bdf8;">-</b>
+        <span id="ttStageBadge" style="font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 4px; background: rgba(255,255,255,0.18);">-</span>
+      </div>
+      <div id="ttPeriodBadge" style="font-weight: 700; font-size: 11px; margin-bottom: 4px; display: none;">-</div>
+      <div>DIM: <b id="ttDim">-</b></div>
+      <div>Value: <b id="ttVal">-</b></div>
+      <div>Parity: <b id="ttParity">-</b></div>
+      <div style="color: #94a3b8; font-size: 11px;">Date: <span id="ttDate">-</span></div>
+    </div>
+  </div>
+
+  <!-- Detail Modal (Slide-in Panel) -->
+  <div id="detailModal">
+    <span class="modal-close" onclick="closeDetailModal()">&times;</span>
+    
+    <!-- Title & Slide Badge -->
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; padding-right: 28px;">
+      <h3 style="font-size: 15px; font-weight: 800; color: #0f172a; margin: 0;">Measurement Detail</h3>
+      <span style="font-size: 11px; font-weight: 700; color: #0284c7; background: #e0f2fe; padding: 2px 7px; border-radius: 4px;" id="detailSlideBadge">Transition</span>
+    </div>
+
+    <!-- Metadata Card (Compact 2-column) -->
+    <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 6px; padding: 7px 10px; margin-bottom: 8px; font-size: 11.5px;">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; align-items: center;">
+        <div><span style="color: #64748b; font-weight: 600;">Slide:</span> <span style="font-weight: 700; color: #0f172a;" id="detailSlideName">Transition</span></div>
+        <div><span style="color: #64748b; font-weight: 600;">UserID:</span> <span style="font-weight: 700; color: #0f172a;" id="detailUserId">m.vankleef</span></div>
+        <div><span style="color: #64748b; font-weight: 600;">FarmID:</span> <span style="font-weight: 700; color: #0f172a;" id="detailFarmId">-</span></div>
+        <div><span style="color: #64748b; font-weight: 600;">CowID:</span> <span style="font-weight: 800; color: #0284c7; font-size: 13px;" id="detailCowId">59.3</span></div>
+        <div style="grid-column: span 2;"><span style="color: #64748b; font-weight: 600;">Date:</span> <span style="font-weight: 600; color: #334155;" id="detailDate">-</span></div>
+      </div>
+    </div>
+
+    <!-- Editable Card: Stage, DIM, Parity -->
+    <div style="background: #ffffff; border: 1.5px solid #bae6fd; border-radius: 6px; padding: 8px 10px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(2,132,199,0.06);">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+        <span style="font-size: 11px; font-weight: 800; color: #0369a1; text-transform: uppercase; letter-spacing: 0.5px;">Editable Attributes</span>
+        <span id="detailSaveStatus" style="font-size: 11px; font-weight: 700; color: #16a34a; display: none;">✓ Saved</span>
+      </div>
+      
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <!-- Stage Toggle -->
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <label style="font-size: 12px; font-weight: 700; color: #334155;">Stage:</label>
+          <div style="display: flex; gap: 4px;">
+            <button type="button" id="btnDetailStageCloseUp" class="stage-pill-btn" onclick="setDetailStage('close-up')" style="padding: 2px 8px; font-size: 11.5px;">Close-up</button>
+            <button type="button" id="btnDetailStageFresh" class="stage-pill-btn active" onclick="setDetailStage('fresh')" style="padding: 2px 8px; font-size: 11.5px;">Fresh</button>
+          </div>
+        </div>
+        
+        <!-- DIM Input -->
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <div style="display: flex; align-items: baseline; gap: 4px;">
+            <label for="detailInpDim" style="font-size: 12px; font-weight: 700; color: #334155;">DIM (Days):</label>
+            <span style="font-size: 10.5px; color: #0284c7; font-weight: 600;">(Required)</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 3px;">
+            <span id="dimSignPrefix" style="font-size: 13px; font-weight: 800; color: #0284c7; width: 10px; text-align: center;">+</span>
+            <input type="number" id="detailInpDim" min="0" step="1" placeholder="e.g. 3" style="width: 60px; padding: 2px 6px; border: 1.5px solid #cbd5e1; border-radius: 4px; font-size: 12.5px; font-weight: 700; text-align: center; outline: none; background: #ffffff;" oninput="onDetailDimInput()" onchange="saveCowDetail()">
+            <span style="font-size: 11px; color: #64748b; font-weight: 600;">d</span>
+          </div>
+        </div>
+
+        <!-- Parity -->
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <div style="display: flex; align-items: baseline; gap: 4px;">
+            <label style="font-size: 12px; font-weight: 700; color: #334155;">Parity:</label>
+            <span style="font-size: 10.5px; color: #64748b; font-weight: 600;">(Optional)</span>
+          </div>
+          <div style="display: inline-flex; border: 1px solid #cbd5e1; border-radius: 4px; overflow: hidden; background: #f1f5f9; padding: 1px; gap: 2px;">
+            <button type="button" id="btnParityNone" onclick="setDetailParity(null)" class="parity-toggle-btn" title="None / Unspecified" style="padding: 2px 8px; font-size: 11.5px;">—</button>
+            <button type="button" id="btnParity1" onclick="setDetailParity(1)" class="parity-toggle-btn" style="padding: 2px 8px; font-size: 11.5px;">1</button>
+            <button type="button" id="btnParity2" onclick="setDetailParity(2)" class="parity-toggle-btn" style="padding: 2px 8px; font-size: 11.5px;">2+</button>
+          </div>
+        </div>
+
+        <!-- Action Row -->
+        <div style="display: flex; gap: 6px; margin-top: 2px;">
+          <button type="button" id="btnSaveDetail" onclick="saveCowDetail()" style="flex: 1; padding: 5px 10px; background: #0284c7; color: #ffffff; border: none; border-radius: 5px; font-size: 12px; font-weight: 700; cursor: pointer; transition: background 0.15s ease;">
+            Save Changes
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6 Transition Parameters List -->
+    <h4 style="font-size: 12.5px; font-weight: 700; color: #334155; margin: 0 0 6px 0; border-bottom: 1px solid var(--border); padding-bottom: 4px; display: flex; justify-content: space-between; align-items: center;">
+      <span>6 Transition Parameters</span>
+      <span style="font-size: 11px; font-weight: 600; color: var(--text-muted);" id="detailStageLabel">Close-up</span>
+    </h4>
+    <div style="display: flex; flex-direction: column; gap: 5px;" id="modalItemsList"></div>
+  </div>
+
+  <!-- Standards Edit Modal -->
+  <div id="standardsModal">
+    <span class="modal-close" onclick="closeStandardsModal()">&times;</span>
+    <h3 style="font-size: 17px; font-weight: 700; color: #0f172a; margin-bottom: 4px;" id="stdModalTitle">Edit Standards</h3>
+    <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 16px;" id="stdModalSub">Adjust DIM Range, Target & Normal Ranges</p>
+
+    <!-- Global DIM Range (-20 to 14) -->
+    <div style="margin-bottom: 14px; padding: 10px 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; display: flex; align-items: center; justify-content: space-between;">
+      <span style="font-size: 12.5px; font-weight: 700; color: #0f172a;">DIM Range:</span>
+      <div style="display: flex; align-items: center; gap: 6px;">
+        <input type="number" id="inpGlobalDimMin" step="1" style="width: 55px; padding: 4px 6px; border: 1.5px solid #cbd5e1; border-radius: 6px; font-size: 12.5px; font-weight: 700; text-align: center; background: #ffffff;">
+        <span style="font-size: 12px; color: var(--text-muted);">to</span>
+        <input type="number" id="inpGlobalDimMax" step="1" style="width: 55px; padding: 4px 6px; border: 1.5px solid #cbd5e1; border-radius: 6px; font-size: 12.5px; font-weight: 700; text-align: center; background: #ffffff;">
+        <span style="font-size: 12px; color: #64748b; font-weight: 700;">d</span>
+      </div>
+    </div>
+
+    <!-- Close-up Section -->
+    <div style="margin-bottom: 16px; padding: 12px; background: #fffbeb; border: 1px solid #fef3c7; border-radius: 8px;">
+      <h4 style="font-size: 12.5px; font-weight: 700; color: #b45309; margin-bottom: 8px;" id="stdPreTitle">
+        Close-up
+      </h4>
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <label style="font-size: 12px; font-weight: 600; color: #334155; display: flex; justify-content: space-between; align-items: center;">
+          <span>Target:</span>
+          <input type="number" id="inpPreTarget" step="0.01" style="width: 100px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 12.5px; font-weight: 700;">
+        </label>
+        <label style="font-size: 12px; font-weight: 600; color: #334155; display: flex; justify-content: space-between; align-items: center;">
+          <span>Normal Min:</span>
+          <input type="number" id="inpPreMin" step="0.01" style="width: 100px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 12.5px; font-weight: 700;">
+        </label>
+        <label style="font-size: 12px; font-weight: 600; color: #334155; display: flex; justify-content: space-between; align-items: center;">
+          <span>Normal Max:</span>
+          <input type="number" id="inpPreMax" step="0.01" style="width: 100px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 12.5px; font-weight: 700;">
+        </label>
+      </div>
+    </div>
+
+    <!-- Fresh Section -->
+    <div style="margin-bottom: 20px; padding: 12px; background: #ecfdf5; border: 1px solid #d1fae5; border-radius: 8px;">
+      <h4 style="font-size: 12.5px; font-weight: 700; color: #047857; margin-bottom: 8px;" id="stdPostTitle">
+        Fresh
+      </h4>
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <label style="font-size: 12px; font-weight: 600; color: #334155; display: flex; justify-content: space-between; align-items: center;">
+          <span>Target:</span>
+          <input type="number" id="inpPostTarget" step="0.01" style="width: 100px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 12.5px; font-weight: 700;">
+        </label>
+        <label style="font-size: 12px; font-weight: 600; color: #334155; display: flex; justify-content: space-between; align-items: center;">
+          <span>Normal Min:</span>
+          <input type="number" id="inpPostMin" step="0.01" style="width: 100px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 12.5px; font-weight: 700;">
+        </label>
+        <label style="font-size: 12px; font-weight: 600; color: #334155; display: flex; justify-content: space-between; align-items: center;">
+          <span>Normal Max:</span>
+          <input type="number" id="inpPostMax" step="0.01" style="width: 100px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 12.5px; font-weight: 700;">
+        </label>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 10px;">
+      <button onclick="saveStandards()" style="flex: 1; padding: 8px 14px; background: #0284c7; color: #ffffff; border: none; border-radius: 6px; font-weight: 700; font-size: 13px; cursor: pointer;">Save</button>
+      <button onclick="resetStandardsToDefault()" style="padding: 8px 12px; background: #f1f5f9; color: #475569; border: 1px solid var(--border); border-radius: 6px; font-weight: 600; font-size: 12px; cursor: pointer;">Reset</button>
+    </div>
+  </div>
+
+  <script>
+    // Dataset 'allData' loaded externally from data/transition.data.js
+    const testsMap = {};
+    allData.forEach(d => {
+      if (d.raw_id != null && !testsMap[d.raw_id]) {
+        testsMap[d.raw_id] = {
+          raw_id: d.raw_id,
+          datetime_str: (d.date || "") + (d.time ? " " + d.time : ""),
+          farm_id: d.farm_id,
+          cow_id: d.cow_id,
+          dim: d.dim,
+          parity: d.parity
+        };
+      }
+    });
+    const configs = {"NEFA": {"title": "NEFA", "unit": "mmol/L", "preTarget": 0.1, "preRange": [0.0, 0.4], "postTarget": 0.4, "postRange": [0.0, 0.6], "yMin": 0.0, "yMax": 1.4, "decimals": 2}, "BHBA": {"title": "BHBA", "unit": "mmol/L", "preTarget": 0.4, "preRange": [0.0, 0.9], "postTarget": 0.6, "postRange": [0.0, 1.2], "yMin": 0.0, "yMax": 2.5, "decimals": 2}, "Ca": {"title": "Calcium", "unit": "mmol/L", "preTarget": 2.25, "preRange": [2.1, 2.8], "postTarget": 2.25, "postRange": [2.1, 2.8], "yMin": 1.2, "yMax": 3.0, "decimals": 2}, "BUN": {"title": "BUN", "unit": "mmol/L", "preTarget": 4.95, "preRange": [3.3, 6.6], "postTarget": 4.95, "postRange": [3.3, 6.6], "yMin": 1.0, "yMax": 8.0, "decimals": 2}, "Mg": {"title": "Magnesium", "unit": "mmol/L", "preTarget": 1.0, "preRange": [0.8, 1.3], "postTarget": 1.0, "postRange": [0.8, 1.3], "yMin": 0.3, "yMax": 2.5, "decimals": 2}, "IP": {"title": "Phosphate", "unit": "mmol/L", "preTarget": 1.5, "preRange": [1.3, 2.4], "postTarget": 1.5, "postRange": [1.3, 2.4], "yMin": 0.3, "yMax": 3.0, "decimals": 2}};
+    const defaultConfigs = JSON.parse(JSON.stringify(configs));
+
+    let dimSettings = {
+      preMin: -20,
+      preMax: -1,
+      postMin: 0,
+      postMax: 14
+    };
+    const defaultDimSettings = { ...dimSettings };
+
+    let currentItem = "NEFA";
+    let selectedFarm = "Farm_01";
+
+    let farmDates = [];
+    let rangeStartDate = "";
+    let rangeEndDate = "";
+
+    // Trend split count: 0 (Off), 1 (1 Border = 2 Periods), 2 (2 Borders = 3 Periods)
+    let trendSplitCount = 0;
+    let borderDate1 = "";
+    let borderDate2 = "";
+
+    function init() {
+      if (window.BoviData && window.BoviData.initHeader) {
+        window.BoviData.initHeader("appHeaderContainer", { currentSlide: "Transition", currentView: "chart" });
+      }
+      if (window.BoviData && window.BoviData.initChartToolbar) {
+        window.BoviData.initChartToolbar("chartToolbarContainer", {
+          xAxisLabel: "DIM",
+          tabGroupId: "paramTabGroup",
+          onTabClickFn: "scrollToChart",
+          hasStageFilter: true,
+          stageOptions: ["All", "Close-up", "Fresh"],
+          tabs: [
+            { key: "NEFA", label: "NEFA", active: true },
+            { key: "BHBA", label: "BHBA" },
+            { key: "Ca", label: "Calcium" },
+            { key: "BUN", label: "BUN" },
+            { key: "Mg", label: "Magnesium" },
+            { key: "IP", label: "Phosphate" }
+          ]
+        });
+      }
+
+      const farmSelect = document.getElementById("farmSelect");
+      const farmStats = {};
+      const allRaws = new Set();
+      const allDates = new Set();
+      allData.forEach(d => {
+        if (!d.farm_id) return;
+        if (!farmStats[d.farm_id]) {
+          farmStats[d.farm_id] = { count: 0, dateCount: 0, raws: new Set(), dates: new Set() };
+        }
+        farmStats[d.farm_id].raws.add(d.raw_id);
+        allRaws.add(d.raw_id);
+        if (d.date) {
+          farmStats[d.farm_id].dates.add(d.date);
+          allDates.add(d.date);
+        }
+      });
+      Object.keys(farmStats).forEach(fid => {
+        farmStats[fid].count = farmStats[fid].raws.size;
+        farmStats[fid].dateCount = farmStats[fid].dates.size;
+      });
+
+      const initParams = new URLSearchParams(window.location.search);
+      if (initParams.get("raw_id")) {
+        const foundRec = allData.find(d => String(d.raw_id) === String(initParams.get("raw_id")));
+        if (foundRec) selectedFarm = foundRec.farm_id;
+      } else if (initParams.get("cow")) {
+        const foundCow = allData.find(d => d.cow_id === initParams.get("cow"));
+        if (foundCow) selectedFarm = foundCow.farm_id;
+      } else if (initParams.get("farm")) {
+        selectedFarm = initParams.get("farm");
+      } else if (window.BoviData && typeof BoviData.getCurrentSelectedFarm === "function") {
+        selectedFarm = BoviData.getCurrentSelectedFarm();
+      }
+      if (!selectedFarm || selectedFarm === "all") selectedFarm = "Farm_01";
+
+      if (window.BoviData && typeof BoviData.populateFarmSelect === "function") {
+        BoviData.populateFarmSelect(farmSelect, farmStats, selectedFarm);
+      }
+      farmSelect.value = selectedFarm;
+      if (window.BoviData) {
+        BoviData.enhanceSelectWithSearch("farmSelect", { placeholder: "Search Farm..." });
+        BoviData.attachPeriodSteppers("periodPresetBox", stepTransitionPeriod);
+        BoviData.attachPeriodSteppers("datePeriodBtnGroup", stepTransitionDateModePeriod);
+      }
+
+      setupFarm();
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("raw_id")) {
+        const targetRawId = parseInt(params.get("raw_id"), 10);
+        const pt = allData.find(d => String(d.raw_id) === String(targetRawId));
+        if (pt) openCowProfile(pt.raw_id, pt.cow_id, pt.date, pt.dim);
+      }
+      
+      if (params.get("export_pdf") === "1") {
+        if (params.get("comment")) {
+          document.getElementById("pdfTextInput").value = params.get("comment");
+        }
+        openPdfExportModal();
+      } else if (params.get("cow")) {
+        const targetCow = params.get("cow");
+        const pt = allData.find(d => d.cow_id === targetCow);
+        if (pt) openCowProfile(pt.raw_id, pt.cow_id, pt.date, pt.dim);
+      }
+      
+      if (params.get("export_pdf") === "1") {
+        if (params.get("comment")) {
+          document.getElementById("pdfTextInput").value = params.get("comment");
+        }
+        openPdfExportModal();
+      }
+    }
+
+    // Function 'navigateToResults' is now provided by js/bovidata-common.js
+    // Function 'onSlideChange' is now provided by js/bovidata-common.js
+    function onFarmChange() {
+      selectedFarm = document.getElementById("farmSelect").value;
+      if (window.BoviData && typeof BoviData.saveCurrentSelectedFarm === "function") {
+        BoviData.saveCurrentSelectedFarm(selectedFarm);
+      }
+      setupFarm();
+    }
+
+    // Function 'getFilteredDatesForPreset' is now provided by js/bovidata-common.js
+    let excludePrimiparousNefa = false;
+    let portalThresholdsMap = null;
+
+    function setupFarm() {
+      const farmPts = (!selectedFarm || selectedFarm.toLowerCase() === "all") ? allData : allData.filter(d => d.farm_id === selectedFarm);
+      const dateMap = {};
+      farmPts.forEach(d => {
+        if (!dateMap[d.date]) dateMap[d.date] = new Set();
+        dateMap[d.date].add(d.cow_id);
+      });
+      farmDates = Object.keys(dateMap).sort();
+      window.currentTransitionDateMap = dateMap;
+
+      const pSel = document.getElementById("periodPresetSelect");
+      const currentPreset = (pSel && pSel.value) ? pSel.value : "all";
+      const win = window.BoviData.computeCalendarWindow(currentPreset, farmDates);
+      rangeStartDate = win.start;
+      rangeEndDate = win.end;
+
+      window.BoviData.syncPeriodSelectWindow("rangeStartSelect", "rangeEndSelect", farmDates, dateMap, rangeStartDate, rangeEndDate);
+      const datesInWin = farmDates.filter(dt => (!rangeStartDate || dt >= rangeStartDate) && (!rangeEndDate || dt <= rangeEndDate));
+      updateTrendSelectors(datesInWin);
+      if (xAxisMode === "Date") calcDatePresetRange();
+      updateBorderBoxVisibility();
+      updateView();
+    }
+
+    function updateTrendSelectors(availableDates) {
+      const sel1 = document.getElementById("border1Select");
+      const sel2 = document.getElementById("border2Select");
+      if (!sel1 || !sel2) return;
+
+      const datesInRange = (availableDates && availableDates.length > 0)
+        ? availableDates
+        : farmDates.filter(d => (!rangeStartDate || d >= rangeStartDate) && (!rangeEndDate || d <= rangeEndDate));
+
+      const listToUse = (datesInRange.length > 0) ? datesInRange : farmDates;
+      sel1.innerHTML = "";
+      sel2.innerHTML = "";
+      listToUse.forEach(dt => {
+        const cows = (window.currentTransitionDateMap && window.currentTransitionDateMap[dt]) ? window.currentTransitionDateMap[dt].size : 0;
+        const label = `${dt} (${cows})`;
+        const o1 = document.createElement("option"); o1.value = dt; o1.textContent = label; sel1.appendChild(o1);
+        const o2 = document.createElement("option"); o2.value = dt; o2.textContent = label; sel2.appendChild(o2);
+      });
+
+      const n = listToUse.length;
+      if (n > 0) {
+        const idx1 = Math.max(0, Math.min(n - 1, Math.floor(n / 2)));
+        const idx2 = Math.max(0, Math.min(n - 1, Math.floor((n * 2) / 3)));
+        if (!borderDate1 || !listToUse.includes(borderDate1)) borderDate1 = listToUse[idx1];
+        if (!borderDate2 || !listToUse.includes(borderDate2)) borderDate2 = listToUse[idx2];
+        if (borderDate2 < borderDate1) borderDate2 = borderDate1;
+        sel1.value = borderDate1;
+        sel2.value = borderDate2;
+      } else {
+        borderDate1 = "";
+        borderDate2 = "";
+      }
+    }
+
+    function onRangeChange() {
+      rangeStartDate = document.getElementById("rangeStartSelect").value;
+      rangeEndDate = document.getElementById("rangeEndSelect").value;
+      if (rangeStartDate > rangeEndDate) {
+        rangeEndDate = rangeStartDate;
+        document.getElementById("rangeEndSelect").value = rangeEndDate;
+      }
+      const pSel = document.getElementById("periodPresetSelect");
+      if (pSel && farmDates.length > 0) {
+        pSel.value = (rangeStartDate === farmDates[0] && rangeEndDate === farmDates[farmDates.length - 1]) ? "all" : "custom";
+      }
+      updateTrendSelectors();
+      updateView();
+    }
+
+    function onPeriodPresetChange(preset) {
+      if (!farmDates || farmDates.length === 0) return;
+      const pSel = document.getElementById("periodPresetSelect");
+      if (pSel) pSel.value = preset;
+
+      const win = window.BoviData.computeCalendarWindow(preset, farmDates);
+      rangeStartDate = win.start;
+      rangeEndDate = win.end;
+
+      window.BoviData.syncPeriodSelectWindow("rangeStartSelect", "rangeEndSelect", farmDates, window.currentTransitionDateMap || {}, rangeStartDate, rangeEndDate);
+      const datesInWin = farmDates.filter(dt => (!rangeStartDate || dt >= rangeStartDate) && (!rangeEndDate || dt <= rangeEndDate));
+      updateTrendSelectors(datesInWin);
+      updateBorderBoxVisibility();
+      updateView();
+    }
+
+    function stepTransitionPeriod(direction) {
+      if (!farmDates || farmDates.length === 0) return;
+      const pSel = document.getElementById("periodPresetSelect");
+      const preset = pSel ? pSel.value : "all";
+      const next = window.BoviData.stepCalendarPeriod(preset, rangeStartDate, rangeEndDate, direction, farmDates);
+      if (!next) return;
+      rangeStartDate = next.start;
+      rangeEndDate = next.end;
+      window.BoviData.syncPeriodSelectWindow("rangeStartSelect", "rangeEndSelect", farmDates, window.currentTransitionDateMap || {}, rangeStartDate, rangeEndDate);
+      const datesInWin = farmDates.filter(dt => (!rangeStartDate || dt >= rangeStartDate) && (!rangeEndDate || dt <= rangeEndDate));
+      updateTrendSelectors(datesInWin);
+      updateBorderBoxVisibility();
+      updateView();
+    }
+
+    function onTrendChange() {
+      trendSplitCount = parseInt(document.getElementById("trendSelect").value, 10);
+      updateTrendSelectors();
+      updateBorderBoxVisibility();
+      updateView();
+    }
+
+    function updateBorderBoxVisibility() {
+      const b1Box = document.getElementById("border1Box");
+      const b2Box = document.getElementById("border2Box");
+      if (!b1Box || !b2Box) return;
+      if (trendSplitCount === 0) {
+        b1Box.style.display = "none";
+        b2Box.style.display = "none";
+      } else if (trendSplitCount === 1) {
+        b1Box.style.display = "flex";
+        b2Box.style.display = "none";
+      } else {
+        b1Box.style.display = "flex";
+        b2Box.style.display = "flex";
+      }
+    }
+
+    function onBorder1Change() {
+      borderDate1 = document.getElementById("border1Select").value;
+      if (borderDate1 < rangeStartDate) {
+        rangeStartDate = borderDate1;
+        document.getElementById("rangeStartSelect").value = rangeStartDate;
+      }
+      if (borderDate1 > rangeEndDate) {
+        rangeEndDate = borderDate1;
+        document.getElementById("rangeEndSelect").value = rangeEndDate;
+      }
+      if (trendSplitCount === 2 && borderDate2 < borderDate1) {
+        borderDate2 = borderDate1;
+        document.getElementById("border2Select").value = borderDate2;
+      }
+      updateView();
+    }
+
+    function onBorder2Change() {
+      borderDate2 = document.getElementById("border2Select").value;
+      if (borderDate2 < borderDate1) {
+        borderDate1 = borderDate2;
+        document.getElementById("border1Select").value = borderDate1;
+      }
+      if (borderDate2 > rangeEndDate) {
+        rangeEndDate = borderDate2;
+        document.getElementById("rangeEndSelect").value = rangeEndDate;
+      }
+      updateView();
+    }
+
+    let xAxisMode = "DIM"; // "DIM" or "Date"
+    let dateStageFilter = "All"; // "All", "Close-up", or "Fresh"
+    let datePreset = "1Y"; // "1M", "3M", "6M", "1Y", or "All"
+    let dateTimelineStart = "";
+    let dateTimelineEnd = "";
+
+    function calcDatePresetRange() {
+      if (!farmDates || farmDates.length === 0) {
+        dateTimelineStart = "";
+        dateTimelineEnd = "";
+        return;
+      }
+      const win = window.BoviData.computeCalendarWindow(datePreset, farmDates);
+      dateTimelineStart = win.start;
+      dateTimelineEnd = win.end;
+    }
+
+    function stepTransitionDateModePeriod(direction) {
+      if (!farmDates || farmDates.length === 0) return;
+      const next = window.BoviData.stepCalendarPeriod(datePreset, dateTimelineStart, dateTimelineEnd, direction, farmDates);
+      if (!next) return;
+      dateTimelineStart = next.start;
+      dateTimelineEnd = next.end;
+      updateView();
+    }
+
+    function setDatePreset(preset) {
+      datePreset = preset;
+      document.querySelectorAll("#datePresetButtons .tab-btn").forEach(btn => {
+        if (btn.getAttribute("data-preset") === preset) {
+          btn.classList.add("active");
+        } else {
+          btn.classList.remove("active");
+        }
+      });
+      calcDatePresetRange();
+      updateView();
+    }
+
+    function toggleXAxisMode() {
+      xAxisMode = (xAxisMode === "DIM") ? "Date" : "DIM";
+      calcDatePresetRange();
+      syncXAxisUI();
+      updateView();
+    }
+
+    function setDateStageFilter(stage) {
+      dateStageFilter = stage;
+      document.querySelectorAll(".stage-filter-btn").forEach(btn => {
+        if (btn.getAttribute("data-stage") === stage) {
+          btn.classList.add("active");
+        } else {
+          btn.classList.remove("active");
+        }
+      });
+      syncXAxisUI();
+      updateView();
+    }
+
+    function syncXAxisUI() {
+      const lblCurrent = document.getElementById("lblCurrentXAxis");
+      const lblToggle = document.getElementById("lblToggleXAxisTop");
+      const stageGroup = document.getElementById("dateStageFilterGroup");
+
+      const periodPresetBox = document.getElementById("periodPresetBox");
+      const periodDropdownGroup = document.getElementById("periodDropdownGroup");
+      const datePeriodBtnGroup = document.getElementById("datePeriodBtnGroup");
+      const trendControlBox = document.getElementById("trendControlBox");
+      const border1Box = document.getElementById("border1Box");
+      const border2Box = document.getElementById("border2Box");
+
+      if (lblCurrent) lblCurrent.textContent = xAxisMode;
+      if (lblToggle) lblToggle.textContent = (xAxisMode === "DIM") ? "Date" : "DIM";
+
+      if (xAxisMode === "Date") {
+        if (stageGroup) stageGroup.style.display = "inline-flex";
+
+        // Date mode: show Preset Buttons, hide dropdowns & Trend
+        if (periodPresetBox) periodPresetBox.style.display = "none";
+        if (periodDropdownGroup) periodDropdownGroup.style.display = "none";
+        if (trendControlBox) trendControlBox.style.display = "none";
+        if (border1Box) border1Box.style.display = "none";
+        if (border2Box) border2Box.style.display = "none";
+        if (datePeriodBtnGroup) datePeriodBtnGroup.style.display = "flex";
+      } else {
+        if (stageGroup) stageGroup.style.display = "none";
+
+        // DIM mode: show dropdowns & Trend, hide Preset Buttons
+        if (periodPresetBox) periodPresetBox.style.display = "flex";
+        if (periodDropdownGroup) periodDropdownGroup.style.display = "flex";
+        if (trendControlBox) trendControlBox.style.display = "flex";
+        if (datePeriodBtnGroup) datePeriodBtnGroup.style.display = "none";
+        if (border1Box) border1Box.style.display = (trendSplitCount >= 1) ? "flex" : "none";
+        if (border2Box) border2Box.style.display = (trendSplitCount === 2) ? "flex" : "none";
+      }
+    }
+
+    let isAllChartsCollapsed = false;
+
+    function toggleSingleChart(itemKey) {
+      const body = document.getElementById(`chartCardBody_${itemKey}`);
+      const icon = document.getElementById(`iconCollapse_${itemKey}`);
+      if (!body) return;
+      const isHidden = (body.style.display === "none");
+      body.style.display = isHidden ? "block" : "none";
+      if (icon) {
+        icon.style.transform = isHidden ? "rotate(0deg)" : "rotate(180deg)";
+      }
+    }
+
+    function toggleAllCharts() {
+      isAllChartsCollapsed = !isAllChartsCollapsed;
+      const bodies = document.querySelectorAll(".chart-card-body");
+      const icons = document.querySelectorAll(".card-collapse-btn svg");
+      bodies.forEach(b => {
+        b.style.display = isAllChartsCollapsed ? "none" : "block";
+      });
+      icons.forEach(ic => {
+        ic.style.transform = isAllChartsCollapsed ? "rotate(180deg)" : "rotate(0deg)";
+      });
+      const lbl = document.getElementById("lblToggleAll");
+      const topIcon = document.getElementById("iconToggleAll");
+      if (lbl) lbl.textContent = isAllChartsCollapsed ? "Expand All" : "Collapse All";
+      if (topIcon) topIcon.style.transform = isAllChartsCollapsed ? "rotate(180deg)" : "rotate(0deg)";
+    }
+
+    function scrollToChart(itemKey) {
+      currentItem = itemKey;
+      document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.remove("active"));
+      const activeBtn = document.getElementById("tab-" + itemKey);
+      if (activeBtn) activeBtn.classList.add("active");
+      const body = document.getElementById(`chartCardBody_${itemKey}`);
+      const icon = document.getElementById(`iconCollapse_${itemKey}`);
+      if (body && body.style.display === "none") {
+        body.style.display = "block";
+        if (icon) icon.style.transform = "rotate(0deg)";
+      }
+      const target = document.getElementById("chart-section-" + itemKey);
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    function switchChart(itemKey) {
+      scrollToChart(itemKey);
+    }
+
+    // Unified Color Themes from bovidata-common.js (Single Source of Truth)
+    const ITEM_THEMES = (window.BoviData && window.BoviData.ITEM_THEMES) ? window.BoviData.ITEM_THEMES : {};
+
+    function getTransitionPointZoneEval(item, val, dim) {
+      if (val === null || val === undefined || isNaN(val)) return { status: "neutral", textColor: "#334155", badgeColor: "#3b82f6" };
+      if (window.BoviData && portalThresholdsMap) {
+        const aliasMap = { NEFA: "NEFA", BHBA: "BHBA", Ca: "Calcium", BUN: "BUN", Mg: "Magnesium", IP: "Phosphate" };
+        return window.BoviData.evaluateValueStatus("Transition", aliasMap[item] || item, val, dim, portalThresholdsMap);
+      }
+      const cfg = configs[item];
+      const isPre = (dim <= dimSettings.preMax);
+      const range = isPre ? cfg.preRange : cfg.postRange;
+      if (item === "NEFA" || item === "BHBA") return { status: val > range[1] ? "red" : "green" };
+      if (item === "Ca" || item === "Mg" || item === "IP") return { status: val < range[0] ? "red" : "green" };
+      return { status: (val < range[0] || val > range[1]) ? "red" : "green" };
+    }
+
+    function isHighRisk(item, dim, val) {
+      return getTransitionPointZoneEval(item, val, dim).status === "red";
+    }
+
+    function updateView() {
+      if (document.getElementById("totalTestsCount")) {
+        const _curF = selectedFarm;
+        const _sD = rangeStartDate;
+        const _eD = rangeEndDate;
+        const _matchingPts = allData.filter(d => {
+          if (_curF !== "all" && d.farm_id !== _curF) return false;
+          if (_sD && d.date < _sD) return false;
+          if (_eD && d.date > _eD) return false;
+          return true;
+        });
+        const _tests = new Set(_matchingPts.map(d => d.raw_id)).size;
+        document.getElementById("totalTestsCount").textContent = `${_tests} tests`;
+      }
+      syncXAxisUI();
+
+      const container = document.getElementById("chartsContainer");
+      if (!container) return;
+
+      const items = ["NEFA", "BHBA", "Ca", "BUN", "Mg", "IP"];
+      container.innerHTML = items.map(itemKey => renderItemSectionHtml(itemKey)).join("");
+
+      items.forEach(itemKey => {
+        drawSingleItemChartSvg(itemKey);
+      });
+
+      bindEvents();
+    }
+
+    function renderItemSectionHtml(itemKey) {
+      const cfg = configs[itemKey];
+      const theme = ITEM_THEMES[itemKey] || { color: "#0284c7", dark: "#0369a1" };
+      const effectiveStartDate = (xAxisMode === "Date") ? dateTimelineStart : rangeStartDate;
+      const effectiveEndDate = (xAxisMode === "Date") ? dateTimelineEnd : rangeEndDate;
+
+      const allItemPoints = allData.filter(d =>
+        (!selectedFarm || selectedFarm === "all" || d.farm_id === selectedFarm) &&
+        d.item_name === itemKey &&
+        (!effectiveStartDate || d.date >= effectiveStartDate) &&
+        (!effectiveEndDate || d.date <= effectiveEndDate)
+      );
+
+      let validPoints = allItemPoints.filter(d =>
+        d.dim !== null &&
+        d.dim !== undefined &&
+        d.val_preset !== null
+      );
+
+      if (xAxisMode === "Date") {
+        if (dateStageFilter === "Close-up") {
+          validPoints = validPoints.filter(d => d.dim <= dimSettings.preMax);
+        } else if (dateStageFilter === "Fresh") {
+          validPoints = validPoints.filter(d => d.dim > dimSettings.preMax);
+        }
+      }
+
+      const calcStats = (pts, totalPts) => {
+        const excluded = (Array.isArray(totalPts)) ? Math.max(0, totalPts.length - pts.length) : null;
+        if (pts.length === 0) return { count: 0, excluded, mean: "-", riskRate: 0, riskCount: 0, dateRange: "None" };
+        const sum = pts.reduce((acc, p) => acc + p.val_preset, 0);
+        const mean = (sum / pts.length).toFixed(cfg.decimals || 2);
+        const riskCount = pts.filter(p => isHighRisk(itemKey, p.dim, p.val_preset)).length;
+        const riskRate = Math.round((riskCount / pts.length) * 100);
+        const dates = Array.from(new Set(pts.map(p => p.date))).sort();
+        const dateRange = (dates[0] === dates[dates.length - 1]) ? `${dates[0]}` : `${dates[0]} - ${dates[dates.length - 1]}`;
+        return { count: pts.length, excluded, mean, riskRate, riskCount, dateRange };
+      };
+
+      const formatCount = (counted, excluded) => {
+        if (window.BoviData && typeof window.BoviData.formatSampleCountHtml === "function") {
+          return window.BoviData.formatSampleCountHtml(counted, excluded);
+        }
+        return excluded ? `${counted} <span style="font-size:11px;color:#94a3b8;">(excl. ${excluded})</span>` : `${counted}`;
+      };
+
+      const activeTrendSplit = (xAxisMode === "Date") ? 0 : trendSplitCount;
+
+      // Overall stats & Pre/Post means (accessible to both KPI bar and Card Header)
+      const stats = calcStats(validPoints, allItemPoints);
+      const prePts = validPoints.filter(p => p.dim <= dimSettings.preMax);
+      const postPts = validPoints.filter(p => p.dim > dimSettings.preMax);
+      const preMeanStr = prePts.length > 0 ? `${(prePts.reduce((acc, p) => acc + p.val_preset, 0) / prePts.length).toFixed(cfg.decimals || 2)} ${cfg.unit}` : "-";
+      const postMeanStr = postPts.length > 0 ? `${(postPts.reduce((acc, p) => acc + p.val_preset, 0) / postPts.length).toFixed(cfg.decimals || 2)} ${cfg.unit}` : "-";
+
+      let exclHtml = "";
+      let exclRiskRateStr = "-";
+      if (itemKey === "NEFA") {
+        const validExcl = validPoints.filter(p => parseInt(p.parity, 10) !== 1);
+        const sExcl = calcStats(validExcl, allItemPoints.filter(p => parseInt(p.parity, 10) !== 1));
+        exclRiskRateStr = stats.count > 0 ? `${Math.round((sExcl.riskCount / stats.count) * 100)}% (${sExcl.riskCount}/${stats.count})` : "-";
+        exclHtml = `
+          <div class="kpi-mini-box" style="border-left: 1px solid #e2e8f0; padding-left: 14px;">
+            <span class="kpi-mini-label">Excl. Primi High-Risk</span>
+            <span class="kpi-mini-val" style="color: #b45309;">${exclRiskRateStr}</span>
+          </div>
+        `;
+      }
+
+      let kpiHtml = "";
+      if (activeTrendSplit === 0) {
+        // Single Bar Mode
+        kpiHtml = `
+          <div class="kpi-single-bar" style="margin-bottom: 12px;">
+            <div class="kpi-single-left">
+              <span class="kpi-single-title">
+                <span class="chip-dot" style="background: ${theme.color};"></span>
+                <span>${cfg.title} Overall Summary</span>
+              </span>
+              <span class="kpi-single-period">(${stats.dateRange})</span>
+            </div>
+            <div class="kpi-single-metrics">
+              <div class="kpi-mini-box">
+                <span class="kpi-mini-label">Sample Size</span>
+                <span class="kpi-mini-val">${formatCount(stats.count, stats.excluded)}</span>
+              </div>
+              <div class="kpi-mini-box">
+                <span class="kpi-mini-label">Pre Mean</span>
+                <span class="kpi-mini-val">${preMeanStr}</span>
+              </div>
+              <div class="kpi-mini-box">
+                <span class="kpi-mini-label">Post Mean</span>
+                <span class="kpi-mini-val">${postMeanStr}</span>
+              </div>
+              <div class="kpi-mini-box">
+                <span class="kpi-mini-label">High-Risk Rate</span>
+                <span class="kpi-mini-val" style="color: #dc2626;">${stats.count > 0 ? `${stats.riskRate}% (${stats.riskCount}/${stats.count})` : "-"}</span>
+              </div>
+              ${exclHtml}
+            </div>
+          </div>
+        `;
+      } else {
+        // Trend Split 1 or 2 Mode
+        const p1Pts = validPoints.filter(p => p.date < borderDate1);
+        const p2Pts = (activeTrendSplit === 1)
+          ? validPoints.filter(p => p.date >= borderDate1)
+          : validPoints.filter(p => p.date >= borderDate1 && p.date < borderDate2);
+        const p3Pts = (activeTrendSplit === 2)
+          ? validPoints.filter(p => p.date >= borderDate2)
+          : [];
+
+        const s1 = calcStats(p1Pts, allItemPoints.filter(p => p.date < borderDate1));
+        const s2 = calcStats(p2Pts, allItemPoints.filter(p => (activeTrendSplit === 1) ? p.date >= borderDate1 : (p.date >= borderDate1 && p.date < borderDate2)));
+        const s3 = (activeTrendSplit === 2) ? calcStats(p3Pts, allItemPoints.filter(p => p.date >= borderDate2)) : null;
+
+        kpiHtml = `
+          <div class="kpi-comparison-grid" style="display: flex; gap: 14px; margin-bottom: 12px;">
+            <div class="kpi-card p1" style="flex: 1;">
+              <div class="kpi-card-header">
+                <span class="kpi-card-title"><span class="chip-dot blue"></span>&lt; ${borderDate1}</span>
+                <span class="kpi-card-sub">${s1.dateRange}</span>
+              </div>
+              <div class="kpi-metrics-row">
+                <div class="kpi-metric-box"><div class="kpi-metric-label">Sample Size</div><div class="kpi-metric-val">${formatCount(s1.count, s1.excluded)}</div></div>
+                <div class="kpi-metric-box"><div class="kpi-metric-label">Mean</div><div class="kpi-metric-val">${s1.mean} ${cfg.unit}</div></div>
+                <div class="kpi-metric-box"><div class="kpi-metric-label">High-Risk Rate</div><div class="kpi-metric-val" style="color: #dc2626;">${s1.count > 0 ? `${s1.riskRate}% (${s1.riskCount}/${s1.count})` : "-"}</div></div>
+              </div>
+            </div>
+            <div class="kpi-card p2" style="flex: 1;">
+              <div class="kpi-card-header">
+                <span class="kpi-card-title"><span class="chip-dot red"></span>${activeTrendSplit === 1 ? `≥ ${borderDate1}` : `${borderDate1} - ${borderDate2}`}</span>
+                <span class="kpi-card-sub">${s2.dateRange}</span>
+              </div>
+              <div class="kpi-metrics-row">
+                <div class="kpi-metric-box"><div class="kpi-metric-label">Sample Size</div><div class="kpi-metric-val">${formatCount(s2.count, s2.excluded)}</div></div>
+                <div class="kpi-metric-box"><div class="kpi-metric-label">Mean</div><div class="kpi-metric-val">${s2.mean} ${cfg.unit}</div></div>
+                <div class="kpi-metric-box"><div class="kpi-metric-label">High-Risk Rate</div><div class="kpi-metric-val" style="color: #dc2626;">${s2.count > 0 ? `${s2.riskRate}% (${s2.riskCount}/${s2.count})` : "-"}</div></div>
+              </div>
+            </div>
+            ${activeTrendSplit === 2 && s3 ? `
+              <div class="kpi-card p2" style="flex: 1;">
+                <div class="kpi-card-header">
+                  <span class="kpi-card-title"><span class="chip-dot red"></span>≥ ${borderDate2}</span>
+                  <span class="kpi-card-sub">${s3.dateRange}</span>
+                </div>
+                <div class="kpi-metrics-row">
+                  <div class="kpi-metric-box"><div class="kpi-metric-label">Sample Size</div><div class="kpi-metric-val">${formatCount(s3.count, s3.excluded)}</div></div>
+                  <div class="kpi-metric-box"><div class="kpi-metric-label">Mean</div><div class="kpi-metric-val">${s3.mean} ${cfg.unit}</div></div>
+                  <div class="kpi-metric-box"><div class="kpi-metric-label">High-Risk Rate</div><div class="kpi-metric-val" style="color: #dc2626;">${s3.count > 0 ? `${s3.riskRate}% (${s3.riskCount}/${s3.count})` : "-"}</div></div>
+                </div>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }
+
+      // Standards Strip Labels
+      const fmtStdVal = (v) => (v === null || v === undefined || v === "-" || isNaN(Number(v))) ? "-" : Number(v).toFixed(cfg.decimals || 2);
+      const preDispT = cfg.preStage ? cfg.preStage.target : cfg.preTarget;
+      const preDispMin = cfg.preStage ? cfg.preStage.min : cfg.preRange[0];
+      const preDispMax = cfg.preStage ? cfg.preStage.max : cfg.preRange[1];
+      const postDispT = cfg.postStage ? cfg.postStage.target : cfg.postTarget;
+      const postDispMin = cfg.postStage ? cfg.postStage.min : cfg.postRange[0];
+      const postDispMax = cfg.postStage ? cfg.postStage.max : cfg.postRange[1];
+
+      const preLabel = (xAxisMode === "Date") ? "Close-up (Pre-calving):" : `Close-up (${dimSettings.preMin} to ${dimSettings.preMax}d):`;
+      const postLabel = (xAxisMode === "Date") ? "Fresh (Post-calving):" : `Fresh (${dimSettings.postMin > 0 ? '+' : ''}${dimSettings.postMin} to +${dimSettings.postMax}d):`;
+
+      let headerSummaryHtml = "";
+      if (activeTrendSplit === 0) {
+        headerSummaryHtml = `
+          <div style="display: flex; align-items: center; gap: 10px; font-size: 12px; background: #f8fafc; border: 1px solid #e2e8f0; padding: 3px 10px; border-radius: 6px;">
+            <span style="color: #475569;">Pre Mean: <strong style="color: #0f172a;">${preMeanStr}</strong></span>
+            <span style="color: #cbd5e1;">|</span>
+            <span style="color: #475569;">Post Mean: <strong style="color: #0f172a;">${postMeanStr}</strong></span>
+            <span style="color: #cbd5e1;">|</span>
+            <span style="color: #dc2626; font-weight: 700;">High-Risk Rate: ${stats.count > 0 ? `${stats.riskRate}% (${stats.riskCount}/${stats.count})` : "-"}</span>
+            ${itemKey === "NEFA" ? `<span style="color: #cbd5e1;">|</span><span style="color: #b45309; font-weight: 600;">Excl. Primi: ${exclRiskRateStr}</span>` : ''}
+          </div>
+        `;
+      } else {
+        const p1Pts = validPoints.filter(p => p.date < borderDate1);
+        const p2Pts = (activeTrendSplit === 1)
+          ? validPoints.filter(p => p.date >= borderDate1)
+          : validPoints.filter(p => p.date >= borderDate1 && p.date < borderDate2);
+        const p3Pts = (activeTrendSplit === 2)
+          ? validPoints.filter(p => p.date >= borderDate2)
+          : [];
+
+        const s1 = calcStats(p1Pts, allItemPoints.filter(p => p.date < borderDate1));
+        const s2 = calcStats(p2Pts, allItemPoints.filter(p => (activeTrendSplit === 1) ? p.date >= borderDate1 : (p.date >= borderDate1 && p.date < borderDate2)));
+        const s3 = (activeTrendSplit === 2) ? calcStats(p3Pts, allItemPoints.filter(p => p.date >= borderDate2)) : null;
+
+        const trendRows = [
+          { label: `< ${borderDate1}`, color: "#0284c7", stats: s1 },
+          { label: activeTrendSplit === 1 ? `≥ ${borderDate1}` : `${borderDate1} - ${borderDate2}`, color: "#dc2626", stats: s2 }
+        ];
+        if (activeTrendSplit === 2 && s3) {
+          trendRows.push({ label: `≥ ${borderDate2}`, color: "#9333ea", stats: s3 });
+        }
+
+        headerSummaryHtml = `
+          <div style="display: flex; flex-direction: column; gap: 4px; font-size: 11.5px;">
+            ${trendRows.map(r => `
+              <div style="display: flex; align-items: center; gap: 8px; background: #f8fafc; border: 1px solid #e2e8f0; padding: 2px 8px; border-radius: 5px;">
+                <strong style="color: ${r.color}; min-width: 90px;">${r.label}</strong>
+                <span style="color: #cbd5e1;">|</span>
+                <span style="color: #475569;">Mean: <strong style="color: #0f172a;">${r.stats.mean} ${cfg.unit}</strong></span>
+                <span style="color: #cbd5e1;">|</span>
+                <span style="color: #dc2626; font-weight: 700;">High-Risk Rate: ${r.stats.count > 0 ? `${r.stats.riskRate}% (${r.stats.riskCount}/${r.stats.count})` : "-"}</span>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="chart-item-section" id="chart-section-${itemKey}" style="margin-bottom: 24px; background: #ffffff; border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.03); scroll-margin-top: 175px;">
+          <!-- Item Header: Title & Unit on left, Pre/Post Mean & Risk-Rate on right (No DIM/Date view button) -->
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid #f1f5f9; padding-bottom: 8px; flex-wrap: wrap; gap: 8px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: ${theme.color};"></span>
+              <span style="font-size: 16px; font-weight: 800; color: #1e293b;">${cfg.title}</span>
+              <span style="font-size: 13px; font-weight: 600; color: #64748b;">(${cfg.unit})</span>
+            </div>
+            
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <!-- Header Top Summary: Pre/Post Mean & Risk-Rate (Dynamic rows for Trend) -->
+              ${headerSummaryHtml}
+
+              <!-- Single Chart Collapse Button -->
+              <button type="button" class="card-collapse-btn" onclick="toggleSingleChart('${itemKey}')" title="Collapse or Expand this chart" style="background: transparent; border: 1px solid #cbd5e1; border-radius: 6px; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: #64748b; transition: all 0.15s ease;">
+                <svg id="iconCollapse_${itemKey}" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transition: transform 0.2s ease;">
+                  <polyline points="18 15 12 9 6 15"></polyline>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Collapsible Chart Body -->
+          <div class="chart-card-body" id="chartCardBody_${itemKey}">
+            <!-- SVG Chart -->
+            <div class="svg-container" style="position: relative; background: #ffffff; border-radius: 8px; border: 1px solid #f1f5f9; padding: 4px;">
+              <svg id="svgChart_${itemKey}" viewBox="0 0 940 310" style="width: 100%; height: auto; display: block;"></svg>
+            </div>
+
+            <!-- Standards Strip -->
+            <div class="standards-strip" style="margin-top: 10px;">
+              <div class="target-standards-container">
+                <div class="target-badge-pill close-up" style="background: ${theme.bandFill}; border-color: ${theme.bandStroke};">
+                  <span class="pill-label" style="color: ${theme.dark};">${preLabel}</span>
+                  <span class="pill-metric">Target <b>${fmtStdVal(preDispT)}</b></span>
+                  <span class="pill-range">Normal [ <b>${fmtStdVal(preDispMin)}</b> - <b>${fmtStdVal(preDispMax)}</b> ]</span>
+                </div>
+                <div class="target-badge-pill fresh" style="background: ${theme.freshBandFill}; border-color: ${theme.bandStroke};">
+                  <span class="pill-label" style="color: ${theme.dark};">${postLabel}</span>
+                  <span class="pill-metric">Target <b>${fmtStdVal(postDispT)}</b></span>
+                  <span class="pill-range">Normal [ <b>${fmtStdVal(postDispMin)}</b> - <b>${fmtStdVal(postDispMax)}</b> ]</span>
+                </div>
+                <button class="standards-edit-btn" onclick="openStandardsModal()" title="Edit Target & Normal Ranges">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                  </svg>
+                  <span>Edit</span>
+                </button>
+              </div>
+
+              <div class="parity-legend">
+                <div class="legend-item">
+                  <svg width="12" height="12">
+                    <circle cx="6" cy="6" r="4.5" fill="#64748b" stroke="#334155" stroke-width="1"/>
+                    <circle cx="6" cy="6" r="1.5" fill="#000000"/>
+                  </svg>
+                  <span style="font-weight: 600;">Primiparous</span>
+                </div>
+              </div>
+
+              ${xAxisMode === "Date" ? `
+                <div class="parity-legend" style="border-left: 1px solid var(--border); padding-left: 12px; margin-left: 6px;">
+                  <div class="legend-item" title="Close-up cows">
+                    <svg width="12" height="12">
+                      <circle cx="6" cy="6" r="4.5" fill="${theme.pointFill}" stroke="${theme.dark}" stroke-width="1.2"/>
+                    </svg>
+                    <span style="font-weight: 700; color: #1e293b;">Close-up (Filled)</span>
+                  </div>
+                  <div class="legend-item" title="Post-calving fresh cows">
+                    <svg width="12" height="12">
+                      <circle cx="6" cy="6" r="4.5" fill="none" stroke="${theme.color}" stroke-width="1.8"/>
+                    </svg>
+                    <span style="font-weight: 700; color: #1e293b;">Fresh (Outline)</span>
+                  </div>
+                </div>
+              ` : ""}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+
+
+    function applyTrendSplits(pts) {
+      if (!Array.isArray(pts)) return;
+      pts.forEach(p => {
+        if (trendSplitCount === 0) {
+          p.colorGroup = "blue";
+          p.periodLabel = "";
+        } else if (trendSplitCount === 1) {
+          if (borderDate1 && p.date < borderDate1) {
+            p.colorGroup = "blue";
+            p.periodLabel = `< ${borderDate1}`;
+          } else {
+            p.colorGroup = "red";
+            p.periodLabel = `≥ ${borderDate1}`;
+          }
+        } else if (trendSplitCount === 2) {
+          if (borderDate1 && p.date < borderDate1) {
+            p.colorGroup = "blue";
+            p.periodLabel = `< ${borderDate1}`;
+          } else if (borderDate2 && p.date < borderDate2) {
+            p.colorGroup = "purple";
+            p.periodLabel = `${borderDate1} - ${borderDate2}`;
+          } else {
+            p.colorGroup = "red";
+            p.periodLabel = `≥ ${borderDate2}`;
+          }
+        }
+      });
+    }
+
+    function drawSingleItemChartSvg(itemKey) {
+      const svg = document.getElementById(`svgChart_${itemKey}`);
+      if (!svg) return;
+      const cfg = configs[itemKey];
+      if (!cfg) return;
+      const theme = ITEM_THEMES[itemKey] || ITEM_THEMES.NEFA;
+
+      // Extract points for this item
+      const curF = selectedFarm;
+      const sD = (xAxisMode === "Date") ? dateTimelineStart : rangeStartDate;
+      const eD = (xAxisMode === "Date") ? dateTimelineEnd : rangeEndDate;
+
+      let pts = allData.filter(d => {
+        if (curF && curF !== "all" && d.farm_id !== curF) return false;
+        if (sD && d.date < sD) return false;
+        if (eD && d.date > eD) return false;
+        if (d.item_name !== itemKey) return false;
+        const v = d.val_preset;
+        return v !== null && v !== undefined && !isNaN(v);
+      }).map(d => ({
+        ...d,
+        val_preset: Number(d.val_preset),
+        dim: d.dim,
+        date: d.date,
+        parity: d.parity,
+        cow_id: d.cow_id,
+        raw_id: d.raw_id
+      }));
+
+      if (xAxisMode === "DIM") {
+        pts = pts.filter(p => p.dim !== null && p.dim !== undefined && p.dim >= dimSettings.preMin && p.dim <= dimSettings.postMax);
+      } else {
+        pts = pts.filter(p => p.date >= dateTimelineStart && p.date <= dateTimelineEnd);
+        if (dateStageFilter === "Close-up") {
+          pts = pts.filter(p => p.dim !== null && p.dim <= dimSettings.preMax);
+        } else if (dateStageFilter === "Fresh") {
+          pts = pts.filter(p => p.dim !== null && p.dim > dimSettings.preMax);
+        }
+      }
+
+      applyTrendSplits(pts);
+
+      const width = 940, height = 310;
+      const mLeft = 55, mRight = 30, mTop = 15, mBottom = 40;
+      const plotW = width - mLeft - mRight;
+      const plotH = height - mTop - mBottom;
+
+      // Dynamic Y-axis scale if points exceed or approach default bounds
+      let minY = cfg.yMin, maxY = cfg.yMax;
+      const defSpan = maxY - minY;
+      const nearThresh = defSpan * 0.08;
+      const extraMargin = defSpan * 0.15;
+      
+      const pVals = pts.map(p => p.val_preset).filter(v => v !== null && v !== undefined && !isNaN(v));
+      if (pVals.length > 0) {
+        const maxVal = Math.max(...pVals);
+        const minVal = Math.min(...pVals);
+        if (maxVal > maxY || (maxY - maxVal) < nearThresh) {
+          const stepUnit = (defSpan >= 5) ? 1.0 : (defSpan >= 2 ? 0.5 : (defSpan >= 0.5 ? 0.1 : 0.05));
+          maxY = Math.ceil((maxVal + extraMargin) / stepUnit) * stepUnit;
+        }
+        if ((minVal < minY || (minVal - minY) < nearThresh) && !(cfg.yMin === 0 && minVal >= 0)) {
+          const stepUnit = (defSpan >= 5) ? 1.0 : (defSpan >= 2 ? 0.5 : (defSpan >= 0.5 ? 0.1 : 0.05));
+          let rawMin = Math.floor((minVal - extraMargin) / stepUnit) * stepUnit;
+          if (cfg.yMin >= 0 && rawMin < 0) rawMin = 0;
+          minY = rawMin;
+        }
+      }
+
+      const scaleY = y => mTop + plotH - ((y - minY) / (maxY - minY)) * plotH;
+
+      let html = "";
+
+      // Grid Y (Common)
+      const yStep = (maxY - minY) / 5;
+      for (let i = 0; i <= 5; i++) {
+        const yVal = minY + yStep * i;
+        const sy = scaleY(yVal);
+        html += `<line x1="${mLeft}" y1="${sy}" x2="${mLeft + plotW}" y2="${sy}" class="grid-line" />`;
+        html += `<text x="${mLeft - 8}" y="${sy + 4}" text-anchor="end" class="axis-label">${yVal.toFixed(defSpan <= 1.5 ? 2 : 1)}</text>`;
+      }
+
+      // Y-axis Title (Common)
+      html += `<text x="${16}" y="${mTop + plotH / 2}" text-anchor="middle" transform="rotate(-90 16 ${mTop + plotH / 2})" class="axis-title">${cfg.title} (${cfg.unit})</text>`;
+
+      if (xAxisMode === "Date") {
+        // ================= DATE TIMELINE MODE (FarmLabo style) =================
+        const tStart = new Date(dateTimelineStart + "T00:00:00").getTime();
+        const tEnd = new Date(dateTimelineEnd + "T00:00:00").getTime();
+        const timeSpan = Math.max(86400000, tEnd - tStart);
+        const totalDays = Math.max(1, Math.round(timeSpan / 86400000));
+
+        const scaleXTime = (dateStr) => {
+          const t = new Date(dateStr + "T00:00:00").getTime();
+          const clamped = Math.min(Math.max(t, tStart), tEnd);
+          return mLeft + ((clamped - tStart) / timeSpan) * plotW;
+        };
+
+        // --- Reference Ranges & Target Lines (Close-up & Fresh) ---
+        const clampYBand = v => Math.max(minY, Math.min(maxY, v));
+        const hasDiffStandards = (cfg.preTarget !== cfg.postTarget || cfg.preRange[0] !== cfg.postRange[0] || cfg.preRange[1] !== cfg.postRange[1]);
+
+        if (dateStageFilter === "Close-up") {
+          // Close-up Only
+          const yBandTop = scaleY(clampYBand(cfg.preRange[1])), yBandBtm = scaleY(clampYBand(cfg.preRange[0]));
+          html += `<rect x="${mLeft}" y="${yBandTop}" width="${plotW}" height="${Math.max(0, yBandBtm - yBandTop)}" fill="${theme.bandFill}" stroke="${theme.color}" stroke-opacity="0.3" stroke-width="0.8" />`;
+          if (cfg.preTarget !== null && !isNaN(cfg.preTarget)) {
+            html += `<line x1="${mLeft}" y1="${scaleY(clampYBand(cfg.preTarget))}" x2="${mLeft + plotW}" y2="${scaleY(clampYBand(cfg.preTarget))}" stroke="${theme.color}" stroke-dasharray="5,4" stroke-width="1.5" />`;
+          }
+        } else if (dateStageFilter === "Fresh") {
+          // Fresh Only
+          const yBandTop = scaleY(clampYBand(cfg.postRange[1])), yBandBtm = scaleY(clampYBand(cfg.postRange[0]));
+          html += `<rect x="${mLeft}" y="${yBandTop}" width="${plotW}" height="${Math.max(0, yBandBtm - yBandTop)}" fill="${theme.freshBandFill}" stroke="${theme.color}" stroke-opacity="0.25" stroke-dasharray="4,2" stroke-width="0.8" />`;
+          if (cfg.postTarget !== null && !isNaN(cfg.postTarget)) {
+            html += `<line x1="${mLeft}" y1="${scaleY(clampYBand(cfg.postTarget))}" x2="${mLeft + plotW}" y2="${scaleY(clampYBand(cfg.postTarget))}" stroke="${theme.color}" stroke-dasharray="5,4" stroke-width="1.5" />`;
+          }
+        } else {
+          // All View: Unified Date Mode theme styling with opacity difference between Close-up & Fresh
+          if (!hasDiffStandards) {
+            const yBandTop = scaleY(clampYBand(cfg.preRange[1])), yBandBtm = scaleY(clampYBand(cfg.preRange[0]));
+            html += `<rect x="${mLeft}" y="${yBandTop}" width="${plotW}" height="${Math.max(0, yBandBtm - yBandTop)}" fill="${theme.bandFill}" stroke="${theme.color}" stroke-opacity="0.3" stroke-width="0.8" />`;
+            if (cfg.preTarget !== null && !isNaN(cfg.preTarget)) {
+              html += `<line x1="${mLeft}" y1="${scaleY(clampYBand(cfg.preTarget))}" x2="${mLeft + plotW}" y2="${scaleY(clampYBand(cfg.preTarget))}" stroke="${theme.color}" stroke-dasharray="5,4" stroke-width="1.5" />`;
+            }
+          } else {
+            // Close-up Band
+            const yPreTop = scaleY(clampYBand(cfg.preRange[1])), yPreBtm = scaleY(clampYBand(cfg.preRange[0]));
+            html += `<rect x="${mLeft}" y="${yPreTop}" width="${plotW}" height="${Math.max(0, yPreBtm - yPreTop)}" fill="${theme.bandFill}" stroke="${theme.color}" stroke-opacity="0.3" stroke-width="0.8" />`;
+            
+            // Fresh Extended Margin Band
+            if (cfg.postRange[1] > cfg.preRange[1]) {
+              const yPostTop = scaleY(clampYBand(cfg.postRange[1]));
+              html += `<rect x="${mLeft}" y="${yPostTop}" width="${plotW}" height="${Math.max(0, yPreTop - yPostTop)}" fill="${theme.freshBandFill}" stroke="${theme.color}" stroke-opacity="0.25" stroke-dasharray="4,2" stroke-width="0.8" />`;
+            }
+
+            // Target lines
+            if (cfg.preTarget !== null && !isNaN(cfg.preTarget)) {
+              html += `<line x1="${mLeft}" y1="${scaleY(clampYBand(cfg.preTarget))}" x2="${mLeft + plotW}" y2="${scaleY(clampYBand(cfg.preTarget))}" stroke="${theme.color}" stroke-dasharray="5,4" stroke-width="1.5" />`;
+            }
+            if (cfg.postTarget !== null && !isNaN(cfg.postTarget)) {
+              html += `<line x1="${mLeft}" y1="${scaleY(clampYBand(cfg.postTarget))}" x2="${mLeft + plotW}" y2="${scaleY(clampYBand(cfg.postTarget))}" stroke="${theme.dark}" stroke-dasharray="5,4" stroke-width="1.5" />`;
+            }
+          }
+        }
+
+        // --- Calendar Grid Ticks (Hierarchical 3-Tier: 1M/3M = Daily, 6M/1Y/All = Weekly) ---
+        const isDailyMode = (datePreset === "1M" || datePreset === "3M" || totalDays <= 100);
+        let stepDays = isDailyMode ? 1 : 7;
+        if (!isDailyMode) {
+          if (totalDays > 400) stepDays = 14;
+          else if (totalDays > 750) stepDays = 30;
+        }
+
+        const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const curDate = new Date(dateTimelineStart + "T00:00:00");
+        const endDateObj = new Date(dateTimelineEnd + "T00:00:00");
+        const isMultiYear = (new Date(dateTimelineStart + "T00:00:00").getFullYear() !== endDateObj.getFullYear());
+
+        let lastTickYear = null;
+        let lastTickMonth = null;
+        while (curDate.getTime() <= endDateObj.getTime()) {
+          const curT = curDate.getTime();
+          const sx = mLeft + ((curT - tStart) / timeSpan) * plotW;
+          const curYear = curDate.getFullYear();
+          const curMonth = curDate.getMonth();
+          const curDay = curDate.getDate();
+
+          const isFirstTick = (lastTickYear === null);
+          const isYearStart = (lastTickYear !== null && curYear !== lastTickYear);
+          const showYear = isYearStart || (isFirstTick && isMultiYear);
+          const isMonthStart = (lastTickMonth !== null && curMonth !== lastTickMonth);
+
+          // 縦軸補助線 (1M/3M 日付毎: 細線、週初め/月曜: やや強調、月/年境界: 太線強調)
+          let strokeColor = "#f1f5f9";
+          let strokeW = "0.5";
+          if (showYear) {
+            strokeColor = "#94a3b8";
+            strokeW = "1.5";
+          } else if (isMonthStart) {
+            strokeColor = "#cbd5e1";
+            strokeW = "1.0";
+          } else if (isDailyMode) {
+            strokeColor = (curDate.getDay() === 1) ? "#e2e8f0" : "#f1f5f9";
+            strokeW = (curDate.getDay() === 1) ? "0.8" : "0.5";
+          } else {
+            strokeColor = "#f1f5f9";
+            strokeW = "0.6";
+          }
+          html += `<line x1="${sx}" y1="${mTop}" x2="${sx}" y2="${mTop + plotH}" class="grid-line" stroke="${strokeColor}" stroke-width="${strokeW}" />`;
+
+          // 1段目 (日: Day) - 水平・中央揃え
+          // 1M: 毎日表示 / 3M (45日超): 奇数日(1,3,5...)または月初日で間引き重なり防止 / 6M以上: 週ごと
+          let showDayLabel = true;
+          if (isDailyMode && totalDays > 45) {
+            showDayLabel = (curDay === 1 || curDay % 2 === 1);
+          }
+
+          if (showDayLabel) {
+            const dayWeight = (showYear || isMonthStart) ? "700" : "500";
+            const dayColor = showYear ? "#0f172a" : (isMonthStart ? "#1e293b" : "#64748b");
+            const fontSize = (isDailyMode && totalDays > 45) ? "8.5px" : "9.5px";
+            html += `<text x="${sx}" y="${mTop + plotH + 11}" text-anchor="middle" class="axis-label" style="font-size: ${fontSize}; fill: ${dayColor}; font-weight: ${dayWeight};">${curDay}</text>`;
+          }
+
+          // 2段目 (月: Month) - 月初め目盛りに左詰め
+          if (isMonthStart || isFirstTick) {
+            html += `<text x="${sx + 2}" y="${mTop + plotH + 23}" text-anchor="start" class="axis-label" style="font-size: 9.5px; fill: #334155; font-weight: 700;">${monthNames[curMonth]}</text>`;
+          }
+
+          // 3段目 (年: Year) - 年初め目盛りに左詰め
+          if (showYear) {
+            html += `<text x="${sx + 2}" y="${mTop + plotH + 35}" text-anchor="start" class="axis-label" style="font-size: 10px; fill: #0284c7; font-weight: 800;">${curYear}</text>`;
+          }
+
+          lastTickYear = curYear;
+          lastTickMonth = curMonth;
+          curDate.setDate(curDate.getDate() + stepDays);
+        }
+
+        // Points: Fresh first (background), Close-up second (foreground)
+        const sortedPoints = [...pts].sort((a, b) => {
+          const aPre = (a.dim <= dimSettings.preMax);
+          const bPre = (b.dim <= dimSettings.preMax);
+          return (aPre === bPre) ? 0 : (aPre ? 1 : -1);
+        });
+
+        sortedPoints.forEach(p => {
+          const cx = scaleXTime(p.date);
+          const cy = scaleY(Math.min(Math.max(p.val_preset, minY), maxY));
+          const isCloseUp = (p.dim <= dimSettings.preMax);
+          const isPrim = (parseInt(p.parity) === 1);
+
+          let fillColor, strokeColor, r, strokeW, primFill;
+          if (p.colorGroup === "red") {
+            fillColor = isCloseUp ? "rgba(220, 38, 38, 0.85)" : "none";
+            strokeColor = "#b91c1c";
+            r = 5.0;
+            strokeW = isCloseUp ? 0.75 : 1.0;
+            primFill = "#000000";
+          } else if (p.colorGroup === "purple") {
+            fillColor = isCloseUp ? "rgba(147, 51, 234, 0.85)" : "none";
+            strokeColor = "#7e22ce";
+            r = 5.0;
+            strokeW = isCloseUp ? 0.75 : 1.0;
+            primFill = "#000000";
+          } else if (isCloseUp) {
+            // Close-up: solid fill with theme color
+            fillColor = theme.pointFill;
+            strokeColor = theme.stroke || theme.pointStroke || theme.dark || theme.color;
+            r = 5.0;
+            strokeW = 0.75;
+            primFill = "#000000";
+          } else {
+            // Fresh: Outline only, no fill, stroke is theme color
+            fillColor = "none";
+            strokeColor = theme.stroke || theme.pointStroke || theme.dark || theme.color;
+            r = 5.0;
+            strokeW = 1.0;
+            primFill = "#000000";
+          }
+
+          html += `<g class="data-point"
+                      data-item="${itemKey}"
+                      data-cow="${p.cow_id}"
+                      data-dim="${p.dim}"
+                      data-val="${p.val_preset}"
+                      data-parity="${(p.parity != null && p.parity !== '') ? p.parity : ''}"
+                      data-date="${p.date}"
+                      data-period="${p.periodLabel || ''}"
+                      data-stage="${isCloseUp ? 'Close-up' : 'Fresh'}"
+                      data-rawid="${p.raw_id}"
+                      style="cursor: pointer;">
+                    <circle cx="${cx}" cy="${cy}" r="${r}" fill="${fillColor}" stroke="${strokeColor}" stroke-width="${strokeW}" />`;
+          if (isPrim) {
+            html += `<circle cx="${cx}" cy="${cy}" r="1.5" fill="${primFill}" />`;
+          }
+          html += `</g>`;
+        });
+
+      } else {
+        // ================= DIM MODE (Default) =================
+        const minX = Math.min(-20, Math.floor(dimSettings.preMin / 5) * 5);
+        const maxX = Math.max(15, Math.ceil(dimSettings.postMax / 5) * 5);
+        const scaleX = x => mLeft + ((x - minX) / (maxX - minX)) * plotW;
+
+        // Grid X
+        for (let x = minX; x <= maxX; x += 5) {
+          const sx = scaleX(x);
+          html += `<line x1="${sx}" y1="${mTop}" x2="${sx}" y2="${mTop + plotH}" class="grid-line" />`;
+          html += `<text x="${sx}" y="${mTop + plotH + 18}" text-anchor="middle" class="axis-label">${x}d</text>`;
+        }
+
+        // Calving Day 0 Line
+        const sCalving = scaleX(0);
+        html += `<line x1="${sCalving}" y1="${mTop}" x2="${sCalving}" y2="${mTop + plotH}" class="calving-line" />`;
+
+        // Target & Warning Zone Bands (Synced with Settings)
+        const xPre0 = scaleX(dimSettings.preMin);
+        const xPre1 = scaleX(dimSettings.preMax === -1 ? 0 : dimSettings.preMax);
+        const xPost0 = scaleX(dimSettings.postMin);
+        const xPost1 = scaleX(dimSettings.postMax);
+        const drawStageBandsHtml = (xA, xB, stageObj, rRange) => {
+          const xL = Math.min(xA, xB);
+          const xW = Math.max(0, Math.abs(xB - xA));
+          const bandRect = (v0, v1, color, op) => {
+            const c0 = Math.max(minY, Math.min(maxY, v0));
+            const c1 = Math.max(minY, Math.min(maxY, v1));
+            if (Math.abs(c1 - c0) < 1e-6) return "";
+            const yt = scaleY(Math.max(c0, c1));
+            const yb = scaleY(Math.min(c0, c1));
+            return `<rect x="${xL}" y="${yt}" width="${xW}" height="${Math.max(0, yb - yt)}" fill="${color}" fill-opacity="${op}" />`;
+          };
+          if (stageObj && window.BoviData) {
+            const desc = window.BoviData.describeThresholdZones(stageObj);
+            if (desc.mode === "lower_risk") {
+              return bandRect(desc.target, maxY, theme.color, "0.12")
+                + bandRect(desc.min, desc.target, "#eab308", "0.16");
+            } else if (desc.mode === "upper_risk") {
+              return bandRect(minY, desc.target, theme.color, "0.12")
+                + bandRect(desc.target, desc.max, "#eab308", "0.16");
+            } else if (desc.mode === "two_sided") {
+              return bandRect(desc.min, desc.max, theme.color, "0.12");
+            }
+          }
+          const yLo = Math.max(minY, Math.min(maxY, rRange[0]));
+          const yHi = Math.max(minY, Math.min(maxY, rRange[1]));
+          return `<rect x="${xL}" y="${scaleY(yHi)}" width="${xW}" height="${Math.max(0, scaleY(yLo) - scaleY(yHi))}" fill="${theme.bandFill}" stroke="${theme.color}" stroke-opacity="0.3" stroke-width="0.8" />`;
+        };
+        html += drawStageBandsHtml(xPre0, xPre1, cfg.preStage, cfg.preRange);
+        html += drawStageBandsHtml(xPost0, xPost1, cfg.postStage, cfg.postRange);
+
+        // Target Lines
+        if (cfg.preTarget !== null && !isNaN(cfg.preTarget)) {
+          const yPT = scaleY(Math.max(minY, Math.min(maxY, cfg.preTarget)));
+          html += `<line x1="${xPre0}" y1="${yPT}" x2="${xPre1}" y2="${yPT}" stroke="${theme.color}" stroke-dasharray="5,4" stroke-width="1.5" />`;
+        }
+        if (cfg.postTarget !== null && !isNaN(cfg.postTarget)) {
+          const yQT = scaleY(Math.max(minY, Math.min(maxY, cfg.postTarget)));
+          html += `<line x1="${xPost0}" y1="${yQT}" x2="${xPost1}" y2="${yQT}" stroke="${theme.color}" stroke-dasharray="5,4" stroke-width="1.5" />`;
+        }
+
+        // Points
+        pts.forEach(p => {
+          const cx = scaleX(p.dim);
+          const cy = scaleY(Math.min(Math.max(p.val_preset, minY), maxY));
+          const isPrim = (parseInt(p.parity) === 1);
+          const isCloseUp = (p.dim <= dimSettings.preMax);
+
+          let fillColor = theme.pointFill;
+          let strokeColor = theme.stroke || theme.pointStroke || theme.dark || theme.color;
+          if (xAxisMode === "DIM" && trendSplitCount > 0) {
+            if (p.colorGroup === "red") {
+              fillColor = "rgba(220, 38, 38, 0.75)";
+              strokeColor = "#b91c1c";
+            } else if (p.colorGroup === "purple") {
+              fillColor = "rgba(147, 51, 234, 0.75)";
+              strokeColor = "#7e22ce";
+            }
+          }
+
+          html += `<g class="data-point"
+                      data-item="${itemKey}"
+                      data-cow="${p.cow_id}"
+                      data-dim="${p.dim}"
+                      data-val="${p.val_preset}"
+                      data-parity="${(p.parity != null && p.parity !== '') ? p.parity : ''}"
+                      data-date="${p.date}"
+                      data-period="${p.periodLabel || ''}"
+                      data-stage="${isCloseUp ? 'Close-up' : 'Fresh'}"
+                      data-rawid="${p.raw_id}"
+                      style="cursor: pointer;">
+                    <circle cx="${cx}" cy="${cy}" r="5" fill="${fillColor}" stroke="${strokeColor}" stroke-width="0.75" />`;
+          if (isPrim) {
+            html += `<circle cx="${cx}" cy="${cy}" r="1.5" fill="#000000" />`;
+          }
+          html += `</g>`;
+        });
+      }
+
+      svg.innerHTML = html;
+    }
+
+    function bindEvents() {
+      const tt = document.getElementById("chartTooltip");
+
+      document.querySelectorAll(".data-point").forEach(el => {
+        el.addEventListener("mouseenter", e => {
+          const itemKey = el.getAttribute("data-item") || currentItem;
+          const cfg = configs[itemKey] || configs[currentItem];
+          const cow = el.getAttribute("data-cow");
+          const dim = el.getAttribute("data-dim");
+          const val = el.getAttribute("data-val");
+          const parity = el.getAttribute("data-parity");
+          const date = el.getAttribute("data-date");
+          const period = el.getAttribute("data-period");
+          const stage = el.getAttribute("data-stage");
+
+          document.getElementById("ttCow").textContent = `Cow: ${cow}`;
+
+          const stageBadge = document.getElementById("ttStageBadge");
+          if (stageBadge && stage) {
+            stageBadge.textContent = stage;
+            if (stage === "Close-up") {
+              stageBadge.style.color = "#38bdf8";
+              stageBadge.style.background = "rgba(56, 189, 248, 0.25)";
+            } else {
+              stageBadge.style.color = "#94a3b8";
+              stageBadge.style.background = "rgba(148, 163, 184, 0.25)";
+            }
+          }
+
+          const periodBadge = document.getElementById("ttPeriodBadge");
+          if (trendSplitCount > 0 && period) {
+            periodBadge.style.display = "block";
+            periodBadge.textContent = period;
+            if (period.startsWith("<")) {
+              periodBadge.style.color = "var(--c-blue)";
+            } else if (period.startsWith("≥")) {
+              periodBadge.style.color = "var(--c-red)";
+            } else {
+              periodBadge.style.color = "var(--c-purple)";
+            }
+          } else {
+            periodBadge.style.display = "none";
+          }
+
+          document.getElementById("ttDim").textContent = `${dim > 0 ? '+' : ''}${dim}d`;
+          document.getElementById("ttVal").textContent = `${parseFloat(val).toFixed(cfg.decimals || 2)} ${cfg.unit}`;
+          document.getElementById("ttParity").textContent = (parity === "1") ? "Primiparous" : ((parseInt(parity, 10) >= 2) ? "Multiparous" : "-");
+          document.getElementById("ttDate").textContent = date;
+
+          tt.style.display = "block";
+          positionTooltip(e, tt);
+        });
+
+        el.addEventListener("mousemove", e => positionTooltip(e, tt));
+        el.addEventListener("mouseleave", () => { tt.style.display = "none"; });
+
+        el.addEventListener("click", () => {
+          const rawId = el.getAttribute("data-rawid");
+          const cow = el.getAttribute("data-cow");
+          const date = el.getAttribute("data-date");
+          const dim = el.getAttribute("data-dim");
+          openCowProfile(rawId, cow, date, dim);
+        });
+      });
+    }
+
+    function positionTooltip(e, tt) {
+      if (!tt) return;
+      let left = e.pageX + 14;
+      let top = e.pageY - 25;
+      if (left + 180 > window.innerWidth) left = e.pageX - 190;
+      if (top < 10) top = 10;
+      tt.style.left = left + "px";
+      tt.style.top = top + "px";
+    }
+
+    let currentEditRawId = null;
+    let currentEditCowId = null;
+    let currentEditDate = null;
+    let currentEditParity = 2; // 1 or 2 (2+)
+
+    function getActiveUserId() {
+      try {
+        if (window.parent && window.parent !== window && window.parent.document) {
+          const userEl = window.parent.document.querySelector(".account-name");
+          if (userEl && userEl.textContent.trim()) return userEl.textContent.trim();
+        }
+      } catch (e) {}
+      const urlParams = new URLSearchParams(window.location.search);
+      return urlParams.get("user") || "m.vankleef";
+    }
+
+    
+    let currentEditStage = 'fresh';
+
+    function setDetailStage(stage, autoSave = true) {
+      currentEditStage = stage;
+      const bClose = document.getElementById("btnDetailStageCloseUp");
+      const bFresh = document.getElementById("btnDetailStageFresh");
+      if (bClose && bFresh) {
+        bClose.classList.toggle("active", stage === "close-up");
+        bFresh.classList.toggle("active", stage === "fresh");
+      }
+      const prefix = document.getElementById("dimSignPrefix");
+      if (prefix) {
+        if (stage === "close-up") {
+          prefix.textContent = "-";
+          prefix.style.color = "#dc2626";
+        } else {
+          prefix.textContent = "+";
+          prefix.style.color = "#0284c7";
+        }
+      }
+      if (autoSave && currentEditRawId) {
+        saveCowDetail();
+      }
+    }
+
+    function onDetailDimInput() {
+      const inp = document.getElementById("detailInpDim");
+      if (!inp) return;
+      if (inp.value.includes("-")) {
+        inp.value = inp.value.replace(/-/g, "");
+        setDetailStage("close-up", false);
+      }
+    }
+
+    function openCowProfile(rawId, cowId, date, dim) {
+      currentEditRawId = rawId;
+      currentEditCowId = cowId;
+      currentEditDate = date;
+
+      const modal = document.getElementById("detailModal");
+      
+      // Look up current record for parity (Optional: null, 1, 2)
+      const record = allData.find(d => String(d.raw_id) === String(rawId));
+      const currentParity = (record && record.parity != null && record.parity !== "")
+        ? ((record.parity === 1 || parseInt(record.parity, 10) === 1) ? 1 : 2)
+        : null;
+      currentEditParity = currentParity;
+
+      // Populate Metadata Card
+      document.getElementById("detailSlideName").textContent = "Transition";
+      document.getElementById("detailUserId").textContent = getActiveUserId();
+      document.getElementById("detailFarmId").textContent = selectedFarm;
+      document.getElementById("detailCowId").textContent = cowId;
+      document.getElementById("detailDate").textContent = date;
+
+      // Populate Editable Controls
+      const numericDim = parseInt(dim, 10);
+      const isCloseUp = (!isNaN(numericDim) && numericDim < 0);
+      setDetailStage(isCloseUp ? "close-up" : "fresh", false);
+      document.getElementById("detailInpDim").value = isNaN(numericDim) ? "" : Math.abs(numericDim);
+      updateParityButtons(currentParity);
+
+      // Stage label (Close-up / Fresh)
+      document.getElementById("detailStageLabel").textContent = isCloseUp ? "Close-up (Pre-calving)" : "Fresh (Post-calving)";
+      document.getElementById("detailStageLabel").style.color = isCloseUp ? "#d97706" : "#059669";
+
+      // Render 6 Parameters List
+      renderDetailParameters(rawId, numericDim);
+
+      modal.classList.add("open");
+    }
+
+    function setDetailParity(val) {
+      if (val !== null && val === currentEditParity) {
+        currentEditParity = null; // Toggle off to blank if clicked again
+      } else {
+        currentEditParity = val;
+      }
+      updateParityButtons(currentEditParity);
+      saveCowDetail();
+    }
+
+    function updateParityButtons(val) {
+      const btnNone = document.getElementById("btnParityNone");
+      const btn1 = document.getElementById("btnParity1");
+      const btn2 = document.getElementById("btnParity2");
+      if (btnNone) btnNone.classList.toggle("active", val == null);
+      if (btn1) btn1.classList.toggle("active", val === 1);
+      if (btn2) btn2.classList.toggle("active", val === 2 || (typeof val === "number" && val >= 2));
+    }
+
+    function renderDetailParameters(rawId, numericDim) {
+      const listContainer = document.getElementById("modalItemsList");
+      listContainer.innerHTML = "";
+
+      const cowPoints = allData.filter(d => d.farm_id === selectedFarm && String(d.raw_id) === String(rawId));
+      const valLookup = {};
+      cowPoints.forEach(p => { valLookup[p.item_name] = p.val_preset; });
+
+      ["NEFA", "BHBA", "Ca", "BUN", "Mg", "IP"].forEach(itemKey => {
+        const row = document.createElement("div");
+        row.style.cssText = "display: flex; justify-content: space-between; align-items: center; padding: 5px 8px; background: #f8fafc; border-radius: 5px; font-size: 11.5px; border: 1px solid var(--border);";
+        const cfg = configs[itemKey];
+        const val = valLookup[itemKey];
+        const valStr = (val !== undefined && val !== null) ? `${val.toFixed(cfg.decimals || 2)} ${cfg.unit}` : "-";
+
+        let badge = "";
+        if (val !== undefined && val !== null) {
+          const isRisk = isHighRisk(itemKey, numericDim, val);
+          badge = isRisk ? '<span style="color: #dc2626; font-weight: bold; font-size: 11px;">⚠️ Risk</span>' : '<span style="color: #10b981; font-weight: bold; font-size: 11px;">✓ Normal</span>';
+        }
+
+        row.innerHTML = `<span style="font-weight: 600; color: #334155;">${cfg.title}</span><span style="font-weight: 700;">${valStr} ${badge}</span>`;
+        listContainer.appendChild(row);
+      });
+    }
+
+    function saveCowDetail() {
+      if (!currentEditRawId) return;
+
+      const rawDimVal = document.getElementById("detailInpDim").value;
+      if (rawDimVal === "" || isNaN(parseInt(rawDimVal, 10))) {
+        alert("Please enter a valid numeric value for DIM.");
+        return;
+      }
+      const absDim = Math.abs(parseInt(rawDimVal, 10));
+      const newDim = (currentEditStage === "close-up") ? -absDim : absDim;
+      const newParity = currentEditParity; // 1 or 2
+
+      // 1. Update in allData (all parameters sharing this raw_id)
+      allData.forEach(d => {
+        if (String(d.raw_id) === String(currentEditRawId)) {
+          d.dim = newDim;
+          d.parity = newParity;
+        }
+      });
+
+      // 2. Update in testsMap if exists
+      if (typeof testsMap !== "undefined" && testsMap[currentEditRawId]) {
+        testsMap[currentEditRawId].dim = newDim;
+        testsMap[currentEditRawId].parity = newParity;
+      }
+
+      if (window.BoviData && typeof BoviData.publishRecordUpdate === "function") {
+        BoviData.publishRecordUpdate({ raw_id: Number(currentEditRawId), dim: newDim, parity: newParity });
+      }
+
+      // 3. Re-filter and re-render chart
+      applyFilters();
+
+      // 4. Update stage label & risk evaluations
+      const isCloseUp = newDim < 0;
+      document.getElementById("detailStageLabel").textContent = isCloseUp ? "Close-up (Pre-calving)" : "Fresh (Post-calving)";
+      document.getElementById("detailStageLabel").style.color = isCloseUp ? "#d97706" : "#059669";
+      renderDetailParameters(currentEditRawId, newDim);
+
+      // 5. Show momentary saved notification
+      const statusEl = document.getElementById("detailSaveStatus");
+      if (statusEl) {
+        statusEl.style.display = "inline";
+        clearTimeout(statusEl._timer);
+        statusEl._timer = setTimeout(() => {
+          statusEl.style.display = "none";
+        }, 2000);
+      }
+    }
+
+    function closeDetailModal() {
+      document.getElementById("detailModal").classList.remove("open");
+    }
+
+    function openStandardsModal() {
+      const cfg = configs[currentItem];
+      document.getElementById("stdModalTitle").textContent = `Edit Standards - ${cfg.title}`;
+      document.getElementById("stdModalSub").textContent = `Adjust DIM Range, Target & Normal Ranges (${cfg.unit})`;
+
+      // Populate DIM settings
+      if (document.getElementById("inpGlobalDimMin")) document.getElementById("inpGlobalDimMin").value = dimSettings.preMin;
+      if (document.getElementById("inpGlobalDimMax")) document.getElementById("inpGlobalDimMax").value = dimSettings.postMax;
+
+      // Populate Thresholds
+      document.getElementById("inpPreTarget").value = cfg.preTarget;
+      document.getElementById("inpPreMin").value = cfg.preRange[0];
+      document.getElementById("inpPreMax").value = cfg.preRange[1];
+
+      document.getElementById("inpPostTarget").value = cfg.postTarget;
+      document.getElementById("inpPostMin").value = cfg.postRange[0];
+      document.getElementById("inpPostMax").value = cfg.postRange[1];
+
+      closeDetailModal();
+      document.getElementById("standardsModal").classList.add("open");
+    }
+
+    function closeStandardsModal() {
+      document.getElementById("standardsModal").classList.remove("open");
+    }
+
+    function saveStandards() {
+      const elGMin = document.getElementById("inpGlobalDimMin");
+      const elGMax = document.getElementById("inpGlobalDimMax");
+      const preDimMin = elGMin ? parseInt(elGMin.value, 10) : -20;
+      const preDimMax = -1;
+      const postDimMin = 0;
+      const postDimMax = elGMax ? parseInt(elGMax.value, 10) : 14;
+
+      const preTarget = parseFloat(document.getElementById("inpPreTarget").value);
+      const preMin = parseFloat(document.getElementById("inpPreMin").value);
+      const preMax = parseFloat(document.getElementById("inpPreMax").value);
+
+      const postTarget = parseFloat(document.getElementById("inpPostTarget").value);
+      const postMin = parseFloat(document.getElementById("inpPostMin").value);
+      const postMax = parseFloat(document.getElementById("inpPostMax").value);
+
+      if (isNaN(preDimMin) || isNaN(preDimMax) || isNaN(postDimMin) || isNaN(postDimMax) ||
+          isNaN(preTarget) || isNaN(preMin) || isNaN(preMax) ||
+          isNaN(postTarget) || isNaN(postMin) || isNaN(postMax)) {
+        alert("Please enter valid numeric values for all fields.");
+        return;
+      }
+
+      if (preDimMin >= preDimMax) {
+        alert("Close-up DIM Min must be less than Close-up DIM Max.");
+        return;
+      }
+      if (postDimMin >= postDimMax) {
+        alert("Fresh DIM Min must be less than Fresh DIM Max.");
+        return;
+      }
+
+      dimSettings.preMin = preDimMin;
+      dimSettings.preMax = preDimMax;
+      dimSettings.postMin = postDimMin;
+      dimSettings.postMax = postDimMax;
+
+      configs[currentItem].preTarget = preTarget;
+      configs[currentItem].preRange = [preMin, preMax];
+      configs[currentItem].postTarget = postTarget;
+      configs[currentItem].postRange = [postMin, postMax];
+      configs[currentItem].preStage = null;
+      configs[currentItem].postStage = null;
+
+      closeStandardsModal();
+      updateView();
+    }
+
+    function resetStandardsToDefault() {
+      dimSettings = { ...defaultDimSettings };
+      configs[currentItem] = JSON.parse(JSON.stringify(defaultConfigs[currentItem]));
+      configs[currentItem].preStage = null;
+      configs[currentItem].postStage = null;
+
+      if (document.getElementById("inpGlobalDimMin")) document.getElementById("inpGlobalDimMin").value = dimSettings.preMin;
+      if (document.getElementById("inpGlobalDimMax")) document.getElementById("inpGlobalDimMax").value = dimSettings.postMax;
+
+      const cfg = configs[currentItem];
+      document.getElementById("inpPreTarget").value = cfg.preTarget;
+      document.getElementById("inpPreMin").value = cfg.preRange[0];
+      document.getElementById("inpPreMax").value = cfg.preRange[1];
+
+      document.getElementById("inpPostTarget").value = cfg.postTarget;
+      document.getElementById("inpPostMin").value = cfg.postRange[0];
+      document.getElementById("inpPostMax").value = cfg.postRange[1];
+
+      closeStandardsModal();
+      updateView();
+    }
+
+    
+
+
+    /* =========================================================================
+       PDF Export Modal & Mini Chart Generator Functions
+       ========================================================================= */
+    function openPdfExportModal() {
+      // 1. Populate Header info
+      document.getElementById("pdfFarmDisplay").textContent = selectedFarm;
+      document.getElementById("pdfPeriodDisplay").textContent = `${rangeStartDate} to ${rangeEndDate}`;
+      
+      const now = new Date();
+      const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      const dayStr = String(now.getDate()).padStart(2, "0");
+      document.getElementById("pdfDateDisplay").textContent = `${dayStr} ${monthNames[now.getMonth()]} ${now.getFullYear()}`;
+
+      // 2. Render 6 Mini Charts
+      const targetItems = ["NEFA", "BHBA", "BUN", "Ca", "IP", "Mg"];
+      targetItems.forEach(itemKey => {
+        const container = document.getElementById(`pdfChart${itemKey}`);
+        if (container) {
+          container.innerHTML = generatePdfMiniChartSvg(itemKey);
+        }
+      });
+
+      // 3. Render Data Table
+      renderPdfDataTable();
+
+      // 4. Update Comment preview
+      updatePdfCommentPreview();
+
+      // 5. Open overlay
+      document.getElementById("pdfExportOverlay").classList.add("open");
+    }
+
+    // Function 'closePdfExportModal' is now provided by js/bovidata-common.js
+    function updatePdfCommentPreview() {
+      const text = document.getElementById("pdfTextInput").value.trim();
+      const previewBox = document.getElementById("pdfCommentPreview");
+      if (text) {
+        previewBox.textContent = text;
+        previewBox.style.display = "block";
+      } else {
+        previewBox.textContent = "";
+        previewBox.style.display = "none";
+      }
+    }
+
+    function onPdfReportTypeChange() {
+      const type = document.getElementById("pdfReportTypeSelect") ? document.getElementById("pdfReportTypeSelect").value : "batch";
+      const periodEl = document.getElementById("pdfPeriodDisplay");
+      if (periodEl) {
+        if (type === "batch") {
+          periodEl.textContent = `Batch Visit: ${rangeEndDate || "2026-10-18"}`;
+        } else {
+          periodEl.textContent = `${rangeStartDate} to ${rangeEndDate} (${datePreset})`;
+        }
+      }
+    }
+
+    function downloadPdfReport() {
+      const type = document.getElementById("pdfReportTypeSelect") ? document.getElementById("pdfReportTypeSelect").value : "batch";
+      const saveCheck = document.getElementById("pdfSaveToFarmCheck") ? document.getElementById("pdfSaveToFarmCheck").checked : true;
+      const targetDate = rangeEndDate || "2026-10-18";
+      const periodLabel = (type === "period") ? `${rangeStartDate} ~ ${rangeEndDate} (${datePreset})` : targetDate;
+
+      if (saveCheck) {
+        const reportData = {
+          id: "REP-" + Date.now(),
+          farm_id: selectedFarm || "Farm_01",
+          slide: "Transition",
+          type: type, // "batch" or "period"
+          date: targetDate,
+          period_label: periodLabel,
+          cows: 28,
+          file_name: `Report_${selectedFarm || "Farm_01"}_Transition_${targetDate.replace(/-/g, '')}.pdf`,
+          created_at: new Date().toISOString()
+        };
+
+        // 1. 親ウィンドウ (Portal Menu) へ通知
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ action: "reportExported", report: reportData }, "*");
+          }
+        } catch (e) {}
+
+        // 2. localStorage へ直接保存 (スタンドアロンの保険)
+        try {
+          const raw = localStorage.getItem("bovidata_saved_reports_v1");
+          let arr = raw ? JSON.parse(raw) : [];
+          arr.unshift(reportData);
+          localStorage.setItem("bovidata_saved_reports_v1", JSON.stringify(arr));
+        } catch (e) {}
+      }
+
+      window.print();
+    }
+
+    function generatePdfMiniChartSvg(itemKey) {
+      const cfg = configs[itemKey];
+      const theme = ITEM_THEMES[itemKey] || ITEM_THEMES.NEFA;
+      const points = allData.filter(d => 
+        d.farm_id === selectedFarm && 
+        d.item_name === itemKey &&
+        (!rangeStartDate || !rangeEndDate || (d.date >= rangeStartDate && d.date <= rangeEndDate)) &&
+        d.dim !== null && !isNaN(d.dim)
+      );
+
+      const w = 712, h = 175;
+      const mLeft = 45, mRight = 20, mTop = 22, mBottom = 26;
+      const plotW = w - mLeft - mRight;
+      const plotH = h - mTop - mBottom;
+
+      const minY = cfg.yMin, maxY = cfg.yMax;
+      const scaleY = y => mTop + plotH - ((y - minY) / (maxY - minY)) * plotH;
+
+      // X scale: DIM -20 to +10 (total 30 days span)
+      const minDim = -20, maxDim = 10;
+      const scaleX = dim => mLeft + ((dim - minDim) / (maxDim - minDim)) * plotW;
+
+      let svg = `<div style="font-size: 13px; font-weight: 700; color: #1e293b; text-align: center; margin-bottom: 2px;">${cfg.title}</div>`;
+      svg += `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 4px; display: block; margin: 0 auto;">`;
+
+      // Y-grid & labels
+      const yStep = (maxY - minY) / 4;
+      for (let i = 0; i <= 4; i++) {
+        const yVal = minY + yStep * i;
+        const sy = scaleY(yVal);
+        svg += `<line x1="${mLeft}" y1="${sy}" x2="${mLeft + plotW}" y2="${sy}" stroke="#f1f5f9" stroke-width="1" />`;
+        svg += `<text x="${mLeft - 6}" y="${sy + 3.5}" text-anchor="end" font-size="9" fill="#64748b" font-family="sans-serif">${yVal.toFixed(1)}</text>`;
+      }
+      // Y-axis Unit Label
+      svg += `<text x="${12}" y="${mTop + plotH / 2}" text-anchor="middle" transform="rotate(-90 12 ${mTop + plotH / 2})" font-size="9.5" fill="#475569" font-family="sans-serif">${cfg.unit}</text>`;
+
+      // X-grid & labels (DIM: -20, -18, ..., 0, ..., 10)
+      for (let d = minDim; d <= maxDim; d += 2) {
+        const sx = scaleX(d);
+        svg += `<line x1="${sx}" y1="${mTop}" x2="${sx}" y2="${mTop + plotH}" stroke="${d === 0 ? '#0f172a' : '#f8fafc'}" stroke-width="${d === 0 ? '1.5' : '1'}" />`;
+        svg += `<text x="${sx}" y="${mTop + plotH + 13}" text-anchor="middle" font-size="8.5" fill="#64748b" font-family="sans-serif">${d}</text>`;
+      }
+      svg += `<text x="${mLeft + plotW / 2}" y="${h - 2}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#475569" font-family="sans-serif">DIM</text>`;
+
+      // Standards Band & Target Line: Close-up (-20 to 0) using item theme
+      const x0 = scaleX(0);
+      const preX1 = scaleX(minDim), preX2 = x0;
+      const preYTop = scaleY(cfg.preRange[1]), preYBottom = scaleY(cfg.preRange[0]);
+      svg += `<rect x="${preX1}" y="${preYTop}" width="${preX2 - preX1}" height="${Math.max(0, preYBottom - preYTop)}" fill="${theme.bandFill}" stroke="${theme.color}" stroke-opacity="0.3" stroke-width="0.8" />`;
+      const preTgtY = scaleY(cfg.preTarget);
+      svg += `<line x1="${preX1}" y1="${preTgtY}" x2="${preX2}" y2="${preTgtY}" stroke="${theme.color}" stroke-width="1.2" stroke-dasharray="4,3" />`;
+
+      // Standards Band & Target Line: Fresh (0 to 10) using item theme
+      const postX1 = x0, postX2 = scaleX(maxDim);
+      const postYTop = scaleY(cfg.postRange[1]), postYBottom = scaleY(cfg.postRange[0]);
+      svg += `<rect x="${postX1}" y="${postYTop}" width="${postX2 - postX1}" height="${Math.max(0, postYBottom - postYTop)}" fill="${theme.freshBandFill || theme.bandFill}" stroke="${theme.color}" stroke-opacity="0.3" stroke-width="0.8" />`;
+      const postTgtY = scaleY(cfg.postTarget);
+      svg += `<line x1="${postX1}" y1="${postTgtY}" x2="${postX2}" y2="${postTgtY}" stroke="${theme.color}" stroke-width="1.2" stroke-dasharray="4,3" />`;
+
+      // DIM=0 Calving Divider (Solid black/red line)
+      svg += `<line x1="${x0}" y1="${mTop}" x2="${x0}" y2="${mTop + plotH}" stroke="#0f172a" stroke-width="1.5" />`;
+
+      // Scatter Points (Theme matched, filled for Close-up, outline for Fresh)
+      points.forEach(p => {
+        if (p.dim < minDim || p.dim > maxDim) return;
+        const cx = scaleX(p.dim);
+        const cy = scaleY(p.val_preset);
+        const isPrim = (p.parity === 1);
+        const isCloseUp = (p.dim <= 0);
+
+        const ptFill = isCloseUp ? (theme.pointFill || theme.color) : "none";
+        const ptStroke = isCloseUp ? (theme.pointStroke || theme.dark) : theme.color;
+        const ptStrokeW = isCloseUp ? 1 : 1.5;
+
+        svg += `<circle cx="${cx}" cy="${cy}" r="3.8" fill="${ptFill}" fill-opacity="${isCloseUp ? 0.85 : 1}" stroke="${ptStroke}" stroke-width="${ptStrokeW}" />`;
+        if (isPrim) {
+          svg += `<circle cx="${cx}" cy="${cy}" r="1.2" fill="#000000" />`;
+        }
+      });
+
+      svg += `</svg>`;
+      svg += `<div class="pdf-chart-caption">The lines indicate the limit values. Measurements that fall outside the shaded area require attention. Dotted lines are target values, i.e. the ideal situation.</div>`;
+      return svg;
+    }
+
+    function renderPdfDataTable() {
+      const tbody = document.getElementById("pdfTableBody");
+      tbody.innerHTML = "";
+
+      // Group records by raw_id
+      const recordsByRawId = {};
+      allData.forEach(d => {
+        if (d.farm_id !== selectedFarm) return;
+        if (rangeStartDate && rangeEndDate && (d.date < rangeStartDate || d.date > rangeEndDate)) return;
+        if (!recordsByRawId[d.raw_id]) {
+          recordsByRawId[d.raw_id] = {
+            raw_id: d.raw_id,
+            date: d.date,
+            time: d.time,
+            cow_id: d.cow_id,
+            dim: d.dim,
+            values: {}
+          };
+        }
+        recordsByRawId[d.raw_id].values[d.item_name] = d.val_preset;
+      });
+
+      const list = Object.values(recordsByRawId);
+      list.sort((a, b) => (b.date + " " + b.time).localeCompare(a.date + " " + a.time));
+
+      // Show up to 15 recent records
+      const displayRows = list.slice(0, 15);
+      displayRows.forEach(r => {
+        const tr = document.createElement("tr");
+        const fmt = (val, dec = 2) => (val !== undefined && val !== null) ? val.toFixed(dec) : "-";
+        
+        tr.innerHTML = `
+          <td>${r.date} ${r.time ? r.time.substring(0,5) : ''}</td>
+          <td>${r.dim !== null ? r.dim : '-'}</td>
+          <td style="font-weight: 700;">${r.cow_id}</td>
+          <td>${fmt(r.values["BHBA"], 3)}</td>
+          <td>${fmt(r.values["NEFA"], 3)}</td>
+          <td>${fmt(r.values["BUN"], 2)}</td>
+          <td>${fmt(r.values["Ca"], 2)}</td>
+          <td>${fmt(r.values["IP"], 2)}</td>
+          <td>${fmt(r.values["Mg"], 2)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function setupTransitionRecordSync() {
+      if (!window.BoviData || typeof BoviData.registerRecordSync !== "function") return;
+      BoviData.registerRecordSync({
+        applyOverride: function (ov) {
+          var changed = false;
+          allData.forEach(function (d) {
+            if (String(d.raw_id) === String(ov.raw_id)) {
+              if (ov.dim !== undefined && d.dim !== ov.dim) { d.dim = ov.dim; changed = true; }
+              if (ov.parity !== undefined && d.parity !== ov.parity) { d.parity = ov.parity; changed = true; }
+            }
+          });
+          if (testsMap && testsMap[ov.raw_id]) {
+            if (ov.dim !== undefined) testsMap[ov.raw_id].dim = ov.dim;
+            if (ov.parity !== undefined) testsMap[ov.raw_id].parity = ov.parity;
+          }
+          return changed;
+        },
+        onSynced: function () {
+          setupFarm();
+          const modal = document.getElementById("cowDetailModal");
+          if (modal && modal.classList.contains("active") && currentEditRawId && typeof openDetailModal === "function") {
+            openDetailModal(currentEditRawId);
+          }
+        }
+      });
+    }
+    function applyPortalThresholdsToTransition(thresholdsMap) {
+      if (!thresholdsMap || !window.BoviData) return;
+      portalThresholdsMap = thresholdsMap;
+      const keyMap = {
+        NEFA: ["NEFA"],
+        BHBA: ["BHBA", "BHB"],
+        Ca: ["Calcium", "Ca"],
+        BUN: ["BUN"],
+        Mg: ["Magnesium", "Mg"],
+        IP: ["Phosphate", "Phosphorus", "IP"]
+      };
+      Object.keys(keyMap).forEach(k => {
+        if (!configs[k]) return;
+        let spec = null;
+        for (const candidate of keyMap[k]) {
+          spec = window.BoviData.findThresholdSpec("Transition", candidate, thresholdsMap);
+          if (spec) break;
+        }
+        if (!spec) return;
+        const c = configs[k];
+        if (spec.pre) {
+          c.preStage = spec.pre;
+          const pMin = window.BoviData._toNumOrNull(spec.pre.min);
+          const pTar = window.BoviData._toNumOrNull(spec.pre.target);
+          const pMax = window.BoviData._toNumOrNull(spec.pre.max);
+          if (pTar !== null) c.preTarget = pTar;
+          c.preRange = [
+            pMin !== null ? pMin : (c.yMin !== undefined ? c.yMin : 0),
+            pMax !== null ? pMax : (c.yMax !== undefined ? c.yMax : 99)
+          ];
+          if (spec.pre.dimMin !== "-" && spec.pre.dimMin !== undefined) dimSettings.preMin = Number(spec.pre.dimMin);
+          if (spec.pre.dimMax !== "-" && spec.pre.dimMax !== undefined) dimSettings.preMax = Number(spec.pre.dimMax);
+        }
+        if (spec.post) {
+          c.postStage = spec.post;
+          const qMin = window.BoviData._toNumOrNull(spec.post.min);
+          const qTar = window.BoviData._toNumOrNull(spec.post.target);
+          const qMax = window.BoviData._toNumOrNull(spec.post.max);
+          if (qTar !== null) c.postTarget = qTar;
+          c.postRange = [
+            qMin !== null ? qMin : (c.yMin !== undefined ? c.yMin : 0),
+            qMax !== null ? qMax : (c.yMax !== undefined ? c.yMax : 99)
+          ];
+          if (spec.post.dimMin !== "-" && spec.post.dimMin !== undefined) dimSettings.postMin = Number(spec.post.dimMin);
+          if (spec.post.dimMax !== "-" && spec.post.dimMax !== undefined) dimSettings.postMax = Number(spec.post.dimMax);
+        }
+      });
+      if (selectedFarm) updateView();
+    }
+
+    window.onload = function () {
+      init();
+      setupTransitionRecordSync();
+      if (window.BoviData && typeof BoviData.registerThresholdSync === "function") {
+        BoviData.registerThresholdSync(applyPortalThresholdsToTransition);
+      }
+    };
+  
+    // ==========================================
+    // Period Preset Selector (Past month, Past quarter, Past year, Full range)
+    // ==========================================
+    // Function 'parseDateStr' is now provided by js/bovidata-common.js
+    </script>
+
+  <!-- PDF Export Overlay & Preview Modal -->
+  <div id="pdfExportOverlay">
+    <!-- Top Control Bar (Clean: Textarea + Download + Close) -->
+    <div class="pdf-top-bar" id="pdfTopBar">
+      <div class="pdf-text-container" style="flex: 1;">
+        <div style="display: flex; gap: 16px; align-items: center; margin-bottom: 8px;">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <label style="font-size: 12px; font-weight: 700; color: #1e293b;">Report Type:</label>
+            <select id="pdfReportTypeSelect" onchange="onPdfReportTypeChange()" style="padding: 3px 8px; font-size: 12px; font-weight: 600; border: 1px solid #cbd5e1; border-radius: 4px; background: #ffffff; color: #0f172a; cursor: pointer;">
+              <option value="batch" selected>Batch Visit Report (Date: latest)</option>
+              <option value="period">Period Review Report (Full Period)</option>
+            </select>
+          </div>
+        </div>
+        <label for="pdfTextInput" class="pdf-text-label">Report Recommendations / Graph Explanation (Text Area):</label>
+        <textarea id="pdfTextInput" class="pdf-textarea" placeholder="Add text to your PDF. This can be recommendations for your customer or an explanation on the graphs." oninput="updatePdfCommentPreview()"></textarea>
+      </div>
+      <div class="pdf-actions">
+        <button type="button" class="btn-pdf-download" onclick="downloadPdfReport()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="12" y1="18" x2="12" y2="12"></line>
+            <line x1="9" y1="15" x2="15" y2="15"></line>
+          </svg>
+          <span>Export Report</span>
+        </button>
+        <button type="button" class="btn-pdf-close" onclick="closePdfExportModal()">
+          <span>✕ Close</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 2-Page A4 Preview Sheets (Transition Reports Style) -->
+    <div class="pdf-pages-wrapper">
+      <!-- Page 1: NEFA, BHB, BUN -->
+      <div class="pdf-sheet" id="pdfSheetPage1">
+        <div class="pdf-header-grid">
+          <div style="width: 140px;">
+            <div style="font-size: 11px; font-weight: 700; color: #0284c7;">BoviData Report</div>
+            <div style="font-size: 10px; color: #64748b;">Slide: Transition</div>
+          </div>
+          <div class="pdf-header-center">
+            <h2 style="font-size: 19px; font-weight: 800; color: #0f172a; margin: 0 0 4px 0;">Klevet Koeienpraktijk</h2>
+            <div style="font-size: 11px; color: #64748b;">
+              <img src="logo/logo_klevet.jpeg" alt="klevet koeienpraktijk" style="height: 22px; width: auto; vertical-align: middle; object-fit: contain;" /> &nbsp;|&nbsp; Derpt 14, 5476VW Vorstenbosch
+            </div>
+          </div>
+          <div class="pdf-bovilab-logo" style="width: 140px;">
+            <div style="font-size: 21px; font-weight: 900; color: #dc2626; letter-spacing: -0.5px;">BoviLab</div>
+            <div style="font-size: 8.5px; font-weight: 700; color: #dc2626; text-transform: uppercase;">On-Farm Blood Testing System</div>
+          </div>
+        </div>
+
+        <div class="pdf-subinfo-row">
+          <div>Farm: <strong id="pdfFarmDisplay">-</strong></div>
+          <div>Period: <strong id="pdfPeriodDisplay">-</strong></div>
+          <div>Issued: <strong id="pdfDateDisplay">06 November 2026</strong></div>
+        </div>
+
+        <!-- User Comments / Recommendations Area -->
+        <div id="pdfCommentPreview" class="pdf-comment-box" style="display: none;"></div>
+
+        <!-- Charts Group 1: NEFA, BHB, BUN -->
+        <div id="pdfChartNEFA" class="pdf-chart-card"></div>
+        <div id="pdfChartBHBA" class="pdf-chart-card"></div>
+        <div id="pdfChartBUN" class="pdf-chart-card"></div>
+      </div>
+
+      <!-- Page 2: Calcium, Phosphorus, Magnesium + Table -->
+      <div class="pdf-sheet" id="pdfSheetPage2">
+        <div class="pdf-header-grid">
+          <div style="width: 140px;">
+            <div style="font-size: 11px; font-weight: 700; color: #0284c7;">BoviData Report</div>
+            <div style="font-size: 10px; color: #64748b;">Slide: Transition (Page 2)</div>
+          </div>
+          <div class="pdf-header-center">
+            <h2 style="font-size: 17px; font-weight: 800; color: #0f172a; margin: 0 0 4px 0;">Klevet Koeienpraktijk</h2>
+          </div>
+          <div class="pdf-bovilab-logo" style="width: 140px;">
+            <div style="font-size: 18px; font-weight: 900; color: #dc2626; letter-spacing: -0.5px;">BoviLab</div>
+          </div>
+        </div>
+
+        <!-- Charts Group 2: Calcium, Phosphorus, Magnesium -->
+        <div id="pdfChartCa" class="pdf-chart-card"></div>
+        <div id="pdfChartIP" class="pdf-chart-card"></div>
+        <div id="pdfChartMg" class="pdf-chart-card"></div>
+
+        <!-- Measurement Data Table -->
+        <div class="pdf-table-container">
+          <table class="pdf-data-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>DIM</th>
+                <th>Cow ID</th>
+                <th>BHBA</th>
+                <th>NEFA</th>
+                <th>BUN</th>
+                <th>Calcium</th>
+                <th>Phosphate</th>
+                <th>Magnesium</th>
+              </tr>
+            </thead>
+            <tbody id="pdfTableBody"></tbody>
+          </table>
+          <div style="font-size: 9.5px; color: #64748b; font-style: italic; margin-top: 4px; text-align: left;">
+            All measurement values are in mmol/L
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

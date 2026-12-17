@@ -1,0 +1,32 @@
+# Environment & Secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Databases & Raw Data
+*.duckdb
+*.duckdb.wal
+*.sqlite
+*.sqlite3
+*.xlsx
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Logs & Temp
+*.log
+*.tmp
+*.bak
+__pycache__/
+*.pyc
+scratch/
+
+# Node & Cloudflare Wrangler
+node_modules/
+.wrangler/
+.dev.vars

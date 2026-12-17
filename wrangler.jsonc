@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "boviplatform-proto",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-08",
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "boviplatform-db",
+      "database_id": "abadfe9b-1612-4123-98f1-6e3ff1308f6a",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

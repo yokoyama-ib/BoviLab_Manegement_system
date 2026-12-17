@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>유통 채널 마스터 - BoviLab Hub</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="portal-layout">
+                            <!-- Sidebar Menu Pane (Complete Synced Structure) -->
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="brand">
+          <div class="brand-icon">BL</div>
+          <div>
+            <div class="brand-name">BoviLab Hub</div>
+            <div class="brand-sub">장비 및 유통망 관리 포털</div>
+          </div>
+        </div>
+
+        <!-- Language Selector -->
+        <div class="lang-selector">
+          <a href="../JP/ib_channels.html" class="">日本語</a>
+          <a href="../EN/ib_channels.html" class="">English</a>
+          <a href="../KR/ib_channels.html" class=" active">한국어</a>
+        </div>
+
+        <!-- 1. IB Admin -->
+        <div class="nav-section">
+          <span class="nav-label">1. IB 관리자 (글로벌 마스터)</span>
+          <ul class="nav-list">
+            <li class="nav-item">
+              <a href="index.html">
+                <svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                <span>개요 대시보드</span>
+              </a>
+            </li>
+            <li class="nav-item active">
+              <a href="ib_channels.html">
+                <svg class="nav-icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                <span>유통 채널 마스터</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="ib_devices.html">
+                <svg class="nav-icon" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line><line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line></svg>
+                <span>전체 장비 대장 (장비 목록)</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="ib_device_reg.html">
+                <svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+                <span>연번 장비 일괄 등록</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="ib_users.html">
+                <svg class="nav-icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                <span>글로벌 사용자 대장 (사용자 목록)</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- 2. FL Console -->
+        <div class="nav-section">
+          <span class="nav-label">2. FL 콘솔 (총판 관리 범위)</span>
+          <ul class="nav-list">
+            <li class="nav-item">
+              <a href="dist_devices.html">
+                <svg class="nav-icon" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+                <span>FL 관할 장비 대장</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="dist_dealers.html">
+                <svg class="nav-icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>
+                <span>2차 대리점 관리</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="dist_users.html">
+                <svg class="nav-icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
+                <span>FL 고객 사용자 대장</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div style="font-size: 10px; color: var(--text-light); text-align: center; padding-top: 10px; border-top: 1px solid var(--sidebar-border);">
+        BoviLab Device Hub v3.0 (KR)
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-wrapper">
+      <header class="top-header">
+        <div class="header-title-wrap">
+          <h1 class="page-title">Shipping Channel Categories</h1>
+          <span class="page-subtitle">Configure outbound destination categories and their visibility permissions</span>
+        </div>
+        <div>
+          <button class="btn btn-primary btn-sm">+ Add Channel Category</button>
+        </div>
+      </header>
+
+      <div class="content-body">
+        <div class="card">
+          <div class="card-title">Register Channel Category</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Channel Code</label>
+              <input type="text" class="form-control" placeholder="e.g. FL, AWR, OVERSEAS_OTHER">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Category Name / Partner</label>
+              <input type="text" class="form-control" placeholder="e.g. FarmLabo BV, Air Water Realize">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Distributor Portal Access</label>
+              <select class="form-control">
+                <option selected>FL Console Enabled (Special Tracking Permitted)</option>
+                <option>Standard / IB Internal Only (No External Portal)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Default Target System</label>
+              <select class="form-control">
+                <option>BoviData (Herd Monitoring)</option>
+                <option>BoviMemo (Clinical Record)</option>
+              </select>
+            </div>
+          </div>
+          <div style="display: flex; justify-content: flex-end;">
+            <button class="btn btn-primary btn-sm">Save Category</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Configured Shipping Channels (7 Defined Categories)</div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Channel Code</th>
+                <th>Channel Description</th>
+                <th>External Portal Access</th>
+                <th>Visibility Boundary</th>
+                <th>Default System</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>FL</strong></td>
+                <td>FarmLabo (Europe & Dedicated Overseas - 275 units)</td>
+                <td><span class="badge badge-blue">FL Console Enabled</span></td>
+                <td><strong>IB + FL Visible</strong> (Dealers & Users)</td>
+                <td>BoviData</td>
+                <td><button class="btn btn-secondary btn-sm">Edit</button></td>
+              </tr>
+              <tr>
+                <td><strong>BIO_KAGAKU</strong></td>
+                <td>바이오과학 (국내 1차 총판) (Japan Domestic Primary - 92 units)</td>
+                <td><span class="badge badge-neutral">None</span></td>
+                <td><strong>IB Only</strong> (FL Hidden)</td>
+                <td>BoviMemo</td>
+                <td><button class="btn btn-secondary btn-sm">Edit</button></td>
+              </tr>
+              <tr>
+                <td><strong>AWR</strong></td>
+                <td>エア・ウォーター・リアライズ (Japan Domestic Primary - 4 units)</td>
+                <td><span class="badge badge-neutral">None</span></td>
+                <td><strong>IB Only</strong> (FL Hidden)</td>
+                <td>BoviMemo</td>
+                <td><button class="btn btn-secondary btn-sm">Edit</button></td>
+              </tr>
+              <tr>
+                <td><strong>OVERSEAS_OTHER</strong></td>
+                <td>Other Overseas Distributors (MiLab, Hasvet, etc. - 60 units)</td>
+                <td><span class="badge badge-neutral">None</span></td>
+                <td><strong>IB Only</strong> (FL Hidden)</td>
+                <td>BoviData</td>
+                <td><button class="btn btn-secondary btn-sm">Edit</button></td>
+              </tr>
+              <tr>
+                <td><strong>DOMESTIC_OTHER</strong></td>
+                <td>Other Domestic Dealers / Vet Co-ops (70 units)</td>
+                <td><span class="badge badge-neutral">None</span></td>
+                <td><strong>IB Only</strong> (FL Hidden)</td>
+                <td>BoviMemo</td>
+                <td><button class="btn btn-secondary btn-sm">Edit</button></td>
+              </tr>
+              <tr>
+                <td><strong>DIRECT_USER</strong></td>
+                <td>Direct End Users (Universities, Research Centers - 10 units)</td>
+                <td><span class="badge badge-neutral">None</span></td>
+                <td><strong>IB Only</strong> (FL Hidden)</td>
+                <td>Custom Choice</td>
+                <td><button class="btn btn-secondary btn-sm">Edit</button></td>
+              </tr>
+              <tr>
+                <td><strong>INTERNAL_STOCK</strong></td>
+                <td>사내 재고 / 데모기 (IB Internal Stock & Demo - 79 units)</td>
+                <td><span class="badge badge-neutral">None</span></td>
+                <td><strong>IB Only</strong> (Internal)</td>
+                <td>Custom Choice</td>
+                <td><button class="btn btn-secondary btn-sm">Edit</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

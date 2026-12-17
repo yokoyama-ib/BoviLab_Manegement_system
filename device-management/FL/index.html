@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FarmLabo Console - European Distributor Hub</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .kpi-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 16px 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .kpi-value {
+      font-size: 26px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .kpi-sub {
+      font-size: 11.5px;
+      color: #10b981;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .status-online {
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+    .quick-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      background: #059669;
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 6px;
+      transition: background 0.15s;
+    }
+    .quick-link-btn:hover {
+      background: #047857;
+    }
+  </style>
+</head>
+<body>
+  <div class="portal-layout">
+    <!-- Sidebar Menu Pane (FarmLabo BV Console) -->
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="brand">
+          <div class="brand-icon" style="background: linear-gradient(135deg, #059669, #0d9488); color: white; font-weight: 800; font-size: 14px;">FL</div>
+          <div>
+            <div class="brand-name">FarmLabo BV</div>
+            <div class="brand-sub">European Distributor Hub</div>
+          </div>
+        </div>
+
+        <!-- Language Selector -->
+        <div class="lang-selector">
+          <a href="../JP/index.html" title="Switch to Japanese Master">日本語</a>
+          <a href="../EN/index.html" class="active" title="English Console">English</a>
+          <a href="../KR/index.html" title="Switch to Korean Master">한국어</a>
+        </div>
+
+        <!-- FL Management Scope -->
+        <div class="nav-section">
+          <span class="nav-label">FL CONSOLE (EUROPE)</span>
+          <ul class="nav-list">
+            <li class="nav-item active">
+              <a href="index.html">
+                <svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                <span>Overview Dashboard</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="dist_devices.html">
+                <svg class="nav-icon" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+                <span>Assigned Devices (275)</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="dist_dealers.html">
+                <svg class="nav-icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>
+                <span>Regional Masters & Dealers</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="dist_users.html">
+                <svg class="nav-icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
+                <span>Client Users (Farm Ledger)</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="dist_db_view.html">
+                <svg class="nav-icon" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+                <span>Cloud DB View & API</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div style="font-size: 10px; color: var(--text-light); text-align: center; padding-top: 10px; border-top: 1px solid var(--sidebar-border);">
+        FarmLabo Portal v3.0 (Europe)
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-wrapper">
+      <header class="top-header">
+        <div class="header-title-wrap">
+          <h1 class="page-title">FarmLabo Console Overview</h1>
+          <span class="page-subtitle">European Territory Device Telemetry & Distributor Operations</span>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <a href="dist_db_view.html" class="quick-link-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+            Cloud DB & API
+          </a>
+          <a href="dist_devices.html" class="quick-link-btn" style="background: #2563eb;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+            Device Ledger
+          </a>
+        </div>
+      </header>
+
+      <div class="content-body">
+        <!-- KPI Metrics -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Total Assigned Devices</span>
+            <span class="kpi-value">275 <span style="font-size: 14px; font-weight: 500; color: #64748b;">units</span></span>
+            <span class="kpi-sub">Allocated by IB Global Master</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Active in Field</span>
+            <span class="kpi-value" style="color: #059669;">218 <span style="font-size: 14px; font-weight: 500; color: #64748b;">units</span></span>
+            <span class="kpi-sub">79.3% Operational Rate</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Regional Masters (1.5-Tier)</span>
+            <span class="kpi-value">4 <span style="font-size: 14px; font-weight: 500; color: #64748b;">Partners</span></span>
+            <span class="kpi-sub" style="color: #6366f1;">Covering 14 Countries</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Registered Farm Users</span>
+            <span class="kpi-value" style="color: #2563eb;">142 <span style="font-size: 14px; font-weight: 500; color: #64748b;">Farms</span></span>
+            <span class="kpi-sub">Active BoviData Logins</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Cloud DB Telemetry</span>
+            <span class="kpi-value" style="color: #0d9488;">Connected</span>
+            <span class="kpi-sub status-online" style="align-self: flex-start; margin-top: 4px;">PostgreSQL / DuckDB Live</span>
+          </div>
+        </div>
+
+        <!-- Regional Distribution Card -->
+        <div class="card">
+          <div class="card-title">1.5-Tier Regional Master Allocations & Territory Breakdown</div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Tier</th>
+                <th>Regional Master (1.5-Tier)</th>
+                <th>Territory Coverage</th>
+                <th>Assigned Devices</th>
+                <th>Secondary Dealers</th>
+                <th>Active Farms</th>
+                <th>Target Cloud System</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="badge" style="background: #fdf2f8; color: #be185d; border: 1px solid #fbcfe8;">1.5-Tier Master</span></td>
+                <td><strong>France Agri Master</strong></td>
+                <td>France, Belgium (Wallonia)</td>
+                <td><strong>88 units</strong></td>
+                <td>6 Dealers</td>
+                <td>46 Farms</td>
+                <td>BoviData (EU)</td>
+              </tr>
+              <tr>
+                <td><span class="badge" style="background: #fdf2f8; color: #be185d; border: 1px solid #fbcfe8;">1.5-Tier Master</span></td>
+                <td><strong>DACH Agri Services</strong></td>
+                <td>Germany, Austria, Switzerland</td>
+                <td><strong>76 units</strong></td>
+                <td>5 Dealers</td>
+                <td>38 Farms</td>
+                <td>BoviData (EU)</td>
+              </tr>
+              <tr>
+                <td><span class="badge" style="background: #fdf2f8; color: #be185d; border: 1px solid #fbcfe8;">1.5-Tier Master</span></td>
+                <td><strong>Benelux Master BV</strong></td>
+                <td>Netherlands, Belgium (Flanders), Luxembourg</td>
+                <td><strong>54 units</strong></td>
+                <td>4 Dealers</td>
+                <td>32 Farms</td>
+                <td>BoviData (EU)</td>
+              </tr>
+              <tr>
+                <td><span class="badge" style="background: #fdf2f8; color: #be185d; border: 1px solid #fbcfe8;">1.5-Tier Master</span></td>
+                <td><strong>UK & Nordic Agri Ltd</strong></td>
+                <td>UK, Ireland, Denmark, Sweden</td>
+                <td><strong>42 units</strong></td>
+                <td>3 Dealers</td>
+                <td>26 Farms</td>
+                <td>BoviData (EU)</td>
+              </tr>
+              <tr style="background: #f8fafc;">
+                <td><span class="badge badge-neutral">Reserve / Demo</span></td>
+                <td><strong>FL Direct Stock / Demo</strong></td>
+                <td>European R&D & Replacement Pool</td>
+                <td><strong>15 units</strong></td>
+                <td>-</td>
+                <td>-</td>
+                <td>Reserve Pool</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- System Architecture Information -->
+        <div class="card" style="background: #f8fafc; border-color: #cbd5e1;">
+          <div style="font-size: 13px; font-weight: 700; color: #1e293b; margin-bottom: 6px;">
+            European Integration Architecture (BoviData & Shared Cloud DB)
+          </div>
+          <p style="font-size: 12px; color: #475569; line-height: 1.6; margin: 0;">
+            • <strong>Device Dispatch & Provisioning</strong>: Devices are provisioned by IB with hardware serials and assigned to the FL channel. FL allocates devices across 1.5-tier Regional Masters and 2nd-tier local dealers.<br>
+            • <strong>Seamless User Onboarding</strong>: Farm clients register via the unified onboarding portal. Devices within FL's serial range automatically route the user to <strong>BoviData</strong> (EU measurement standards & languages).<br>
+            • <strong>Unified Data Pipeline & DB View</strong>: Measurement records stream securely to the shared Cloud Database. FL accesses this data directly via the <strong>Cloud DB View</strong> console or via dedicated <strong>REST API & Webhooks</strong>.
+          </p>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

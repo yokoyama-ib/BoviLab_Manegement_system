@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BoviLab Integrated Platform (Prototype)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --accent-soft: #e0f2fe;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    header {
+      margin-bottom: 32px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 20px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card h2 {
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+    .card p {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+    .links {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .btn {
+      display: block;
+      text-decoration: none;
+      text-align: center;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: background 0.15s;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+    .btn-secondary {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover {
+      background: #e2e8f0;
+    }
+    .lang-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    footer {
+      margin-top: 40px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="badge">Prototype Portal</span>
+      <h1>BoviLab Integrated Platform</h1>
+      <p class="subtitle">BoviData / BoviMemo / 装置管理 統合検証環境</p>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <div>
+          <h2>BoviData</h2>
+          <p>牛群代謝・子牛栄養アナリティクスダッシュボードおよびレポートバスケット機能。</p>
+        </div>
+        <div class="links">
+          <a class="btn btn-primary" href="bovidata/BoviData_Portal_Menu.html">ポータルを開く</a>
+          <a class="btn btn-secondary" href="bovidata/activate.html">アカウント有効化 (Mock)</a>
+          <a class="btn btn-secondary" href="bovidata/reregister.html">移行再登録 (Mock)</a>
+        </div>
+      </section>
+
+      <section class="card">
+        <div>
+          <h2>BoviMemo</h2>
+          <p>測定データ一覧・詳細・アップロード・共有グループ・登録機器管理画面。</p>
+        </div>
+        <div class="links">
+          <a class="btn btn-primary" href="bovimemo/index.html">ログイン画面を開く</a>
+          <a class="btn btn-secondary" href="bovimemo/home.html">HOMEへ直接遷移</a>
+          <a class="btn btn-secondary" href="bovimemo/measurement_list.html">測定データ一覧</a>
+        </div>
+      </section>
+
+      <section class="card">
+        <div>
+          <h2>装置管理 (Device Management)</h2>
+          <p>販売代理店・IB管理者向けの装置・ユーザー・チャネル管理画面（4言語対応）。</p>
+        </div>
+        <div class="links">
+          <div class="lang-row">
+            <a class="btn btn-primary" href="device-management/JP/index.html">日本語 (JP)</a>
+            <a class="btn btn-primary" href="device-management/EN/index.html">English (EN)</a>
+            <a class="btn btn-secondary" href="device-management/FL/index.html">FL</a>
+            <a class="btn btn-secondary" href="device-management/KR/index.html">한국어 (KR)</a>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      BoviLab Integrated Platform Prototype — Static Hosting Ready
+    </footer>
+  </div>
+</body>
+</html>

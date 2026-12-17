@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BoviMemo アカウント再登録（システム移行）</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --accent-light: #e0f2fe;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      width: 100%;
+      max-width: 580px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .sys-pill {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--accent-light);
+      color: var(--accent-hover);
+      border: 1px solid #bae6fd;
+      margin-bottom: 8px;
+    }
+    .header h1 { margin: 0; font-size: 21px; color: var(--text); }
+    .notice-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      line-height: 1.6;
+      margin-bottom: 18px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 520px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #334155;
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 13.5px;
+      outline: none;
+    }
+    .field input:focus, .field select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+    }
+    .checks {
+      margin: 16px 0;
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .checks label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .btn {
+      width: 100%;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .done-box {
+      display: none;
+      text-align: center;
+      padding: 16px 0;
+    }
+    .done-box a {
+      display: inline-block;
+      margin-top: 14px;
+      padding: 10px 18px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <span class="sys-pill">BoviMemo システム移行</span>
+      <h1>既存ユーザー アカウント再登録</h1>
+    </div>
+
+    <div class="notice-box">
+      システム移行に伴い、現在ご利用中の<strong>メールアドレス</strong>と<strong>装置シリアル番号（S/N）</strong>をご入力の上、新しいパスワードの設定をお願いいたします。再登録完了後、従来の測定データをそのまま引き継いでご利用いただけます。
+    </div>
+
+    <form id="reregForm">
+      <div class="grid-2">
+        <div class="field">
+          <label for="email">ご利用中のメールアドレス <span style="color:#f87171">*</span></label>
+          <input type="email" id="email" required placeholder="example@clinic.jp">
+        </div>
+        <div class="field">
+          <label for="serial">装置シリアル番号（S/N） <span style="color:#f87171">*</span></label>
+          <input type="text" id="serial" required placeholder="例: 0027304">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="org">組織名 <span style="color:#f87171">*</span></label>
+          <input type="text" id="org" required placeholder="例: ○○動物病院">
+        </div>
+        <div class="field">
+          <label for="fullName">氏名 / 担当者名 <span style="color:#f87171">*</span></label>
+          <input type="text" id="fullName" required placeholder="例: 山田 太郎">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="role">職種 / 利用区分</label>
+          <input type="text" id="role" placeholder="例: 獣医師">
+        </div>
+        <div class="field">
+          <label for="dealer">代理店（購入元）</label>
+          <input type="text" id="dealer" placeholder="例: 株式会社バイオ科学">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="country">国 / 地域 <span style="color:#f87171">*</span></label>
+          <input type="text" id="country" required value="日本">
+        </div>
+        <div class="field">
+          <label for="phone">電話番号</label>
+          <input type="tel" id="phone" placeholder="03-0000-0000">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="tz">タイムゾーン</label>
+          <select id="tz">
+            <option value="Asia/Tokyo">Asia/Tokyo</option>
+            <option value="Europe/Amsterdam">Europe/Amsterdam</option>
+            <option value="UTC">UTC</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="unit">表示単位系</label>
+          <select id="unit">
+            <option value="JP">日本 / 一般単位系</option>
+            <option value="EU">EU単位系</option>
+            <option value="US">US単位系</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="pw">新しいパスワード <span style="color:#f87171">*</span></label>
+          <input type="password" id="pw" required minlength="8" placeholder="8文字以上">
+        </div>
+        <div class="field">
+          <label for="pw2">新しいパスワード（確認用） <span style="color:#f87171">*</span></label>
+          <input type="password" id="pw2" required minlength="8">
+        </div>
+      </div>
+
+      <div class="checks">
+        <label><input type="checkbox" required> ユーザー登録規約に同意する</label>
+        <label><input type="checkbox" required> システム利用規約に同意する</label>
+        <label><input type="checkbox" required> プライバシーポリシーに同意する</label>
+      </div>
+
+      <button type="submit" class="btn">再登録を完了してデータを引き継ぐ</button>
+    </form>
+
+    <div id="doneBox" class="done-box">
+      <h2 style="margin:0 0 8px; color:#0284c7;">アカウント再登録完了</h2>
+      <p style="font-size:13px; color:#64748b; margin:0;">
+        装置（<span id="doneSerial"></span>）との再紐付けおよびデータ引き継ぎが完了しました。
+      </p>
+      <a href="./home.html">BoviMemo ホームへ進む →</a>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    if (params.get('email')) document.getElementById('email').value = params.get('email');
+    if (params.get('serial')) document.getElementById('serial').value = params.get('serial');
+
+    try {
+      const detectedTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const sel = document.getElementById('tz');
+      if (![...sel.options].some(o => o.value === detectedTz)) {
+        sel.add(new Option(detectedTz, detectedTz));
+      }
+      sel.value = detectedTz;
+    } catch (e) {}
+
+    document.getElementById('reregForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (document.getElementById('pw').value !== document.getElementById('pw2').value) {
+        alert('パスワードが一致しません。');
+        return;
+      }
+      document.getElementById('doneSerial').textContent = document.getElementById('serial').value.trim();
+      document.getElementById('reregForm').style.display = 'none';
+      document.getElementById('doneBox').style.display = 'block';
+    });
+  </script>
+</body>
+</html>

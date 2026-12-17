@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BoviData Account Re-registration (System Migration)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --accent-light: #e0f2fe;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      width: 100%;
+      max-width: 580px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .sys-pill {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--accent-light);
+      color: var(--accent-hover);
+      border: 1px solid #bae6fd;
+      margin-bottom: 8px;
+    }
+    .header h1 { margin: 0; font-size: 21px; color: var(--text); }
+    .notice-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      line-height: 1.6;
+      margin-bottom: 18px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 520px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #334155;
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 13.5px;
+      outline: none;
+    }
+    .field input:focus, .field select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+    }
+    .checks {
+      margin: 16px 0;
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .checks label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .btn {
+      width: 100%;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .done-box {
+      display: none;
+      text-align: center;
+      padding: 16px 0;
+    }
+    .done-box a {
+      display: inline-block;
+      margin-top: 14px;
+      padding: 10px 18px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <span class="sys-pill">BoviData System Migration</span>
+      <h1>Existing User Re-registration</h1>
+    </div>
+
+    <div class="notice-box">
+      Due to the system migration, please enter your registered <strong>Email Address</strong> and <strong>Device Serial No. (S/N)</strong> and set a new password. Your existing measurement data will be carried over automatically.
+    </div>
+
+    <form id="reregForm">
+      <div class="grid-2">
+        <div class="field">
+          <label for="email">Registered Email Address <span style="color:#f87171">*</span></label>
+          <input type="email" id="email" required placeholder="example@farmlabo.eu">
+        </div>
+        <div class="field">
+          <label for="serial">Device Serial No. (S/N) <span style="color:#f87171">*</span></label>
+          <input type="text" id="serial" required placeholder="e.g. 0018556">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="org">Organization <span style="color:#f87171">*</span></label>
+          <input type="text" id="org" required placeholder="e.g. FarmLabo Veterinary">
+        </div>
+        <div class="field">
+          <label for="fullName">Full Name / Contact Person <span style="color:#f87171">*</span></label>
+          <input type="text" id="fullName" required placeholder="e.g. Jan de Vries">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="role">Role</label>
+          <input type="text" id="role" placeholder="e.g. Veterinarian">
+        </div>
+        <div class="field">
+          <label for="dealer">Distributor / Dealer</label>
+          <input type="text" id="dealer" placeholder="e.g. FarmLabo BV">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="country">Country / Region <span style="color:#f87171">*</span></label>
+          <input type="text" id="country" required placeholder="e.g. Netherlands">
+        </div>
+        <div class="field">
+          <label for="phone">Phone</label>
+          <input type="tel" id="phone" placeholder="+31 ...">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="tz">Timezone</label>
+          <select id="tz">
+            <option value="Europe/Amsterdam">Europe/Amsterdam</option>
+            <option value="America/New_York">America/New_York</option>
+            <option value="Asia/Tokyo">Asia/Tokyo</option>
+            <option value="UTC">UTC</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="unit">Unit System</label>
+          <select id="unit">
+            <option value="EU">EU (mmol/L, U/L, etc.)</option>
+            <option value="US">US (mg/dL, U/L, etc.)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="pw">New Password <span style="color:#f87171">*</span></label>
+          <input type="password" id="pw" required minlength="8" placeholder="8+ characters">
+        </div>
+        <div class="field">
+          <label for="pw2">Confirm New Password <span style="color:#f87171">*</span></label>
+          <input type="password" id="pw2" required minlength="8">
+        </div>
+      </div>
+
+      <div class="checks">
+        <label><input type="checkbox" required> I agree to the User Registration Terms</label>
+        <label><input type="checkbox" required> I agree to the System Terms of Service</label>
+        <label><input type="checkbox" required> I agree to the Privacy Policy</label>
+      </div>
+
+      <button type="submit" class="btn">Complete Re-registration</button>
+    </form>
+
+    <div id="doneBox" class="done-box">
+      <h2 style="margin:0 0 8px; color:#0284c7;">Re-registration Complete</h2>
+      <p style="font-size:13px; color:#64748b; margin:0;">
+        Your account and device (<span id="doneSerial"></span>) have been re-linked.
+      </p>
+      <a href="./BoviData_Portal_Menu.html">Go to BoviData Portal →</a>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    if (params.get('email')) document.getElementById('email').value = params.get('email');
+    if (params.get('serial')) document.getElementById('serial').value = params.get('serial');
+
+    try {
+      const detectedTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const sel = document.getElementById('tz');
+      if (![...sel.options].some(o => o.value === detectedTz)) {
+        sel.add(new Option(detectedTz, detectedTz));
+      }
+      sel.value = detectedTz;
+    } catch (e) {}
+
+    document.getElementById('reregForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      if (document.getElementById('pw').value !== document.getElementById('pw2').value) {
+        alert('Passwords do not match.');
+        return;
+      }
+      const reqEmail = document.getElementById('email').value.trim();
+      const reqSerial = document.getElementById('serial').value.trim();
+      if (window.location && window.location.protocol !== 'file:') {
+        try {
+          await fetch('/api/requests', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: reqEmail, request_type: 'reregister:' + reqSerial })
+          });
+        } catch (err) {}
+      }
+      document.getElementById('doneSerial').textContent = reqSerial;
+      document.getElementById('reregForm').style.display = 'none';
+      document.getElementById('doneBox').style.display = 'block';
+    });
+  </script>
+</body>
+</html>
